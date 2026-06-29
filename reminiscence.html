@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Reminiscence — Nina Blagojevic</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* ============================= */
+/* RESET                          */
+/* ============================= */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+::selection{
+  background:#d98aa3;
+  color:#f7f1ee;
+}
+
+/* ============================= */
+/* TOKENS                         */
+/* ============================= */
+
+:root{
+
+  --bg:#f7f1ee;
+  --bg-raised:#fbf6f4;
+  --bg-raised-2:#f1e6ea;
+
+  --text:#2f2530;
+  --text-muted:#6f6275;
+  --text-faint:#a39aa8;
+
+  --magenta:#d98aa3;
+  --violet:#9678c9;
+  --cyan:#4f9d86;
+
+  --line:rgba(40,20,30,0.09);
+  --line-soft:rgba(40,20,30,0.05);
+
+  --gradient-main:linear-gradient(115deg, var(--magenta) 0%, var(--violet) 55%, var(--cyan) 100%);
+  --gradient-soft:linear-gradient(115deg, rgba(217,138,163,0.18) 0%, rgba(150,120,201,0.18) 55%, rgba(79,157,134,0.18) 100%);
+
+  --radius-lg:20px;
+  --radius-md:12px;
+  --radius-sm:8px;
+}
+
+/* ============================= */
+/* BODY + GRAIN + GLOW            */
+/* ============================= */
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter', sans-serif;
+  position:relative;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:-10%;
+  background:
+    radial-gradient(circle at 14% 8%, rgba(217,138,163,0.22), transparent 42%),
+    radial-gradient(circle at 86% 22%, rgba(79,157,134,0.15), transparent 44%),
+    radial-gradient(circle at 52% 90%, rgba(150,120,201,0.20), transparent 46%);
+  filter:blur(70px);
+  z-index:0;
+  pointer-events:none;
+  animation:drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(-2%,2%) scale(1.06); }
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:180px 180px;
+  opacity:0.5;
+  mix-blend-mode:multiply;
+  z-index:0;
+  pointer-events:none;
+}
+
+@media(prefers-reduced-motion:reduce){
+  body::before{ animation:none; }
+}
+
+/* ============================= */
+/* LAYOUT                         */
+/* ============================= */
+
+.container{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:120px 60px 140px 60px;
+  position:relative;
+  z-index:1;
+}
+
+/* ============================= */
+/* NAVIGATION                     */
+/* ============================= */
+
+nav{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  padding:24px 60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(247,241,238,0.74);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+  z-index:999;
+}
+
+.logo{
+  font-family:'Unbounded', sans-serif;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:0.5px;
+  text-decoration:none;
+  color:var(--text);
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:34px;
+}
+
+.nav-links > a, .nav-item > a{
+  text-decoration:none;
+  color:var(--text-muted);
+  font-size:14px;
+  font-family:'Space Grotesk', sans-serif;
+  position:relative;
+  transition:color 0.3s ease;
+}
+
+.nav-links > a:hover, .nav-item > a:hover{
+  color:var(--text);
+}
+
+.nav-links > a::after, .nav-item > a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-6px;
+  width:0%;
+  height:1px;
+  background:var(--gradient-main);
+  transition:width 0.3s ease;
+}
+
+.nav-links > a:hover::after, .nav-item > a:hover::after{
+  width:100%;
+}
+
+.nav-item{ position:relative; }
+
+.nav-item::after{
+  content:"";
+  position:absolute;
+  left:0;
+  top:100%;
+  width:100%;
+  height:20px;
+}
+
+.dropdown{
+  position:absolute;
+  top:100%;
+  left:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:16px;
+  min-width:220px;
+  background:rgba(251,246,244,0.94);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(8px);
+  transition:all 0.25s ease;
+}
+
+.nav-item:hover .dropdown{
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0px);
+}
+
+.dropdown a{
+  font-size:13px;
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-faint);
+  padding:4px 6px;
+  border-radius:4px;
+  text-decoration:none;
+  transition:color 0.2s;
+}
+
+.dropdown a:hover{
+  color:var(--text);
+  background:var(--gradient-soft);
+}
+
+/* ============================= */
+/* HERO                           */
+/* ============================= */
+
+.hero{
+  margin-bottom:60px;
+}
+
+.hero-tag{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--cyan);
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  margin-bottom:28px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--magenta);
+  box-shadow:0 0 0 0 rgba(217,138,163,0.6);
+  animation:pulse 2.2s infinite;
+  flex-shrink:0;
+}
+
+@keyframes pulse{
+  0%{ box-shadow:0 0 0 0 rgba(217,138,163,0.55); }
+  70%{ box-shadow:0 0 0 8px rgba(217,138,163,0); }
+  100%{ box-shadow:0 0 0 0 rgba(217,138,163,0); }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .live-dot{ animation:none; }
+}
+
+h1{
+  font-family:'Unbounded', sans-serif;
+  font-weight:800;
+  font-size:96px;
+  line-height:0.96;
+  letter-spacing:-2px;
+  margin-bottom:44px;
+}
+
+h1 .accent{
+  background:var(--gradient-main);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+}
+
+.intro{
+  font-family:'Inter', sans-serif;
+  font-size:22px;
+  font-weight:400;
+  line-height:1.65;
+  width:100%;
+  color:var(--text-muted);
+  margin-bottom:0;
+}
+
+/* ============================= */
+/* CAPTIONS                       */
+/* ============================= */
+
+.caption{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:15px;
+  color:var(--text-faint);
+  margin-top:18px;
+  width:100%;
+}
+
+.caption-center{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:15px;
+  color:var(--text-faint);
+  margin-top:18px;
+  text-align:center;
+}
+
+/* ============================= */
+/* SECTIONS                       */
+/* ============================= */
+
+.section{
+  margin-top:170px;
+  position:relative;
+}
+
+.section-mark{
+  width:46px;
+  height:3px;
+  border-radius:2px;
+  background:var(--gradient-main);
+  margin-bottom:28px;
+}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+
+.eyebrow.c-cyan{ color:var(--cyan); }
+.eyebrow.c-magenta{ color:var(--magenta); }
+.eyebrow.c-violet{ color:var(--violet); }
+
+h2{
+  font-family:'Unbounded', sans-serif;
+  font-size:36px;
+  font-weight:600;
+  letter-spacing:-0.5px;
+  margin-bottom:26px;
+}
+
+.section p{
+  width:100%;
+  color:var(--text-muted);
+  font-family:'Inter', sans-serif;
+  font-size:17px;
+  line-height:1.85;
+}
+
+/* PANELS */
+
+.panel{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:56px;
+  position:relative;
+  overflow:hidden;
+}
+
+.panel::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:var(--gradient-main);
+}
+
+/* ============================= */
+/* FULL IMAGE                     */
+/* ============================= */
+
+.full-image{
+  margin-top:50px;
+}
+
+.full-image img{
+  width:100%;
+  display:block;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--line);
+}
+
+/* ============================= */
+/* PIPELINE DIAGRAM               */
+/* the physical hardware chain    */
+/* ============================= */
+
+.pipeline{
+  display:flex;
+  align-items:stretch;
+  flex-wrap:wrap;
+  gap:0;
+  margin-top:44px;
+  margin-bottom:8px;
+}
+
+.pipeline-node{
+  flex:1;
+  min-width:140px;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* arrow connector between nodes */
+
+.pipeline-node + .pipeline-node::before{
+  content:"→";
+  position:absolute;
+  left:-14px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:18px;
+  color:var(--text-faint);
+  z-index:2;
+  pointer-events:none;
+}
+
+.pipeline-node-inner{
+  flex:1;
+  background:var(--bg-raised-2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:20px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  position:relative;
+  overflow:hidden;
+}
+
+.pipeline-node-inner::after{
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:2px;
+}
+
+.pipeline-node:nth-child(1) .pipeline-node-inner::after{ background:var(--magenta); }
+.pipeline-node:nth-child(2) .pipeline-node-inner::after{ background:var(--magenta); opacity:0.6; }
+.pipeline-node:nth-child(3) .pipeline-node-inner::after{ background:var(--violet); }
+.pipeline-node:nth-child(4) .pipeline-node-inner::after{ background:var(--violet); opacity:0.6; }
+.pipeline-node:nth-child(5) .pipeline-node-inner::after{ background:var(--cyan); }
+
+.pipeline-label{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--text-faint);
+}
+
+.pipeline-title{
+  font-family:'Unbounded', sans-serif;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+  line-height:1.3;
+}
+
+.pipeline-desc{
+  font-family:'Inter', sans-serif;
+  font-size:13px;
+  color:var(--text-muted);
+  line-height:1.5;
+  margin-top:4px;
+}
+
+/* ============================= */
+/* STATE MACHINE                  */
+/* ============================= */
+
+.state-machine{
+  margin-top:44px;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+
+.state-row{
+  display:grid;
+  grid-template-columns:180px 1fr;
+  gap:0;
+  position:relative;
+}
+
+/* vertical connector line */
+
+.state-row:not(:last-child)::after{
+  content:"";
+  position:absolute;
+  left:89px;
+  top:100%;
+  width:2px;
+  height:28px;
+  background:var(--line);
+  z-index:1;
+}
+
+.state-badge{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:20px 16px 20px 0;
+  gap:6px;
+}
+
+.state-number{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Unbounded', sans-serif;
+  font-size:13px;
+  font-weight:700;
+  flex-shrink:0;
+}
+
+.state-row:nth-child(1) .state-number{ background:rgba(217,138,163,0.18); color:var(--magenta); }
+.state-row:nth-child(2) .state-number{ background:rgba(150,120,201,0.15); color:var(--violet); }
+.state-row:nth-child(3) .state-number{ background:rgba(150,120,201,0.10); color:var(--violet); }
+.state-row:nth-child(4) .state-number{ background:rgba(79,157,134,0.15); color:var(--cyan); }
+.state-row:nth-child(5) .state-number{ background:rgba(217,138,163,0.10); color:var(--magenta); }
+
+.state-name-label{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:10px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--text-faint);
+  text-align:center;
+}
+
+.state-card{
+  background:var(--bg-raised-2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:22px 26px;
+  margin:10px 0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.state-card-title{
+  font-family:'Unbounded', sans-serif;
+  font-size:15px;
+  font-weight:600;
+  color:var(--text);
+}
+
+.state-card-desc{
+  font-family:'Inter', sans-serif;
+  font-size:15px;
+  color:var(--text-muted);
+  line-height:1.6;
+}
+
+.state-card-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:20px;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:12px;
+  font-weight:500;
+  align-self:flex-start;
+  margin-top:4px;
+}
+
+.state-row:nth-child(1) .state-card-tag{ background:rgba(217,138,163,0.15); color:var(--magenta); }
+.state-row:nth-child(2) .state-card-tag{ background:rgba(150,120,201,0.15); color:var(--violet); }
+.state-row:nth-child(3) .state-card-tag{ background:rgba(150,120,201,0.12); color:var(--violet); }
+.state-row:nth-child(4) .state-card-tag{ background:rgba(79,157,134,0.15); color:var(--cyan); }
+.state-row:nth-child(5) .state-card-tag{ background:rgba(217,138,163,0.12); color:var(--magenta); }
+
+/* ============================= */
+/* TECH TAGS                      */
+/* ============================= */
+
+.system-flow{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:36px;
+  margin-bottom:8px;
+}
+
+.system-flow span{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 18px 11px 14px;
+  border:1px solid var(--line);
+  border-radius:16px 16px 16px 4px;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13.5px;
+  color:var(--text);
+  background:var(--bg-raised-2);
+  transition:border-color 0.3s ease, transform 0.3s ease;
+}
+
+.system-flow span::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.system-flow span:nth-of-type(3n+1)::before{ background:var(--magenta); }
+.system-flow span:nth-of-type(3n+2)::before{ background:var(--cyan); }
+.system-flow span:nth-of-type(3n)::before{ background:var(--violet); }
+
+.system-flow span:hover{
+  border-color:rgba(40,20,30,0.18);
+  transform:translateY(-2px);
+}
+
+/* ============================= */
+/* DIAGRAM GRID                   */
+/* ============================= */
+
+.diagram-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  margin-top:44px;
+}
+
+.diagram-grid img{
+  width:100%;
+  display:block;
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+}
+
+/* ============================= */
+/* VIDEO                          */
+/* ============================= */
+
+.video-wrapper{
+  position:relative;
+  padding-bottom:56.25%;
+  height:0;
+  overflow:hidden;
+  margin-top:40px;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--line);
+}
+
+.video-wrapper iframe{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+/* ============================= */
+/* FINAL TEXT                     */
+/* ============================= */
+
+.final-text{
+  margin-top:190px;
+  width:100%;
+  font-family:'Inter', sans-serif;
+  font-size:21px;
+  font-weight:400;
+  line-height:1.75;
+  color:var(--text-muted);
+}
+
+.final-text strong{
+  color:var(--text);
+  font-weight:500;
+}
+
+/* ============================= */
+/* PROJECT NAVIGATION             */
+/* ============================= */
+
+.project-navigation{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:170px;
+  padding-top:36px;
+  border-top:1px solid var(--line);
+}
+
+.project-arrow{
+  text-decoration:none;
+  color:var(--text-muted);
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  letter-spacing:0.5px;
+  transition:all 0.3s ease;
+}
+
+.project-arrow:hover{
+  color:var(--text);
+}
+
+/* ============================= */
+/* LIGHTBOX                       */
+/* ============================= */
+
+.lightbox{
+  position:fixed;
+  inset:0;
+  background:rgba(20,12,16,0.92);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.35s ease;
+  z-index:9999;
+}
+
+.lightbox.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.lightbox img{
+  max-width:92vw;
+  max-height:92vh;
+  object-fit:contain;
+  border-radius:4px;
+}
+
+.zoomable{
+  cursor:pointer;
+  transition:opacity 0.3s ease;
+}
+
+.zoomable:hover{
+  opacity:0.9;
+}
+
+/* ============================= */
+/* FOOTER                         */
+/* ============================= */
+
+footer{
+  margin-top:150px;
+  padding-top:40px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-muted);
+  font-size:14px;
+}
+
+.footer-links{
+  display:flex;
+  gap:24px;
+}
+
+.footer-links a{
+  text-decoration:none;
+  color:var(--text);
+  position:relative;
+}
+
+.footer-links a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-6px;
+  width:0%;
+  height:1px;
+  background:var(--gradient-main);
+  transition:width 0.3s ease;
+}
+
+.footer-links a:hover::after{
+  width:100%;
+}
+
+/* FOCUS */
+
+a:focus-visible, .zoomable:focus-visible{
+  outline:2px solid var(--violet);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+/* SCROLL REVEAL */
+
+.reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.in-view{
+  opacity:1;
+  transform:translateY(0);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .reveal{
+    opacity:1;
+    transform:none;
+    transition:none;
+  }
+}
+
+/* ============================= */
+/* RESPONSIVE                     */
+/* ============================= */
+
+@media(max-width:1100px){
+
+  .pipeline{
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .pipeline-node + .pipeline-node::before{
+    content:"↓";
+    left:50%;
+    top:-18px;
+    transform:translateX(-50%);
+  }
+
+}
+
+@media(max-width:1000px){
+
+  h1{
+    font-size:60px;
+    letter-spacing:-1px;
+  }
+
+  .intro{
+    font-size:20px;
+  }
+
+  .panel{
+    padding:36px;
+  }
+
+  .diagram-grid{
+    grid-template-columns:1fr;
+  }
+
+  .state-row{
+    grid-template-columns:130px 1fr;
+  }
+
+  .state-row:not(:last-child)::after{
+    left:64px;
+  }
+}
+
+@media(max-width:700px){
+
+  .container{
+    padding:110px 22px 100px 22px;
+  }
+
+  nav{
+    padding:20px 22px;
+  }
+
+  .nav-links{
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  h1{
+    font-size:40px;
+    letter-spacing:-0.5px;
+  }
+
+  h2{
+    font-size:26px;
+  }
+
+  .intro{
+    font-size:18px;
+  }
+
+  .section p{
+    font-size:16px;
+  }
+
+  .state-row{
+    grid-template-columns:1fr;
+  }
+
+  .state-badge{
+    flex-direction:row;
+    padding:16px 0 0;
+  }
+
+  .state-row:not(:last-child)::after{
+    display:none;
+  }
+
+  .final-text{
+    font-size:19px;
+  }
+
+  .panel{
+    padding:26px;
+  }
+
+  footer{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav>
+
+<a href="index.html" class="logo">NINA BLAGOJEVIC</a>
+
+<div class="nav-links">
+
+    <div class="nav-item">
+        <a href="">Interactive Works</a>
+        <div class="dropdown">
+            <a href="chat.html">Participatory Chat</a>
+            <a href="postermusical.html">Poster Musical</a>
+            <a href="marbrerie.html">Marbrerie</a>
+            <a href="reminiscence.html">Reminiscence</a>
+            <a href="bpm_aura.html">BPM Aura</a>
+        </div>
+    </div>
+
+    <div class="nav-item">
+        <a href="">Houdini / FX</a>
+        <div class="dropdown">
+            <a href="">Particles</a>
+            <a href="">Fluid Experiments</a>
+            <a href="">Procedural Growth</a>
+        </div>
+    </div>
+
+    <div class="nav-item">
+        <a href="">Personal Projects</a>
+        <div class="dropdown">
+            <a href="animalmachine.html">Animal-Machine</a>
+            <a href="geekmachine.html">Geek-Machine</a>
+        </div>
+    </div>
+
+    <a href="#footer">Contact</a>
+
+</div>
+
+</nav>
+
+<!-- MAIN -->
+
+<div class="container">
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="hero-tag">
+<span class="live-dot"></span>
+Interactive Installation / TouchDesigner / Memory System
+</div>
+
+<h1>
+<span class="accent">Reminiscence</span>
+</h1>
+
+<p class="intro">
+Interactive installation developed for Exalt Festival in Lyon. The system transforms scanned bodily traces into a growing realtime memory archive where past silhouettes, live movement and accumulated scans continuously coexist inside the same projection environment.
+</p>
+
+</section>
+
+<!-- VIDEO -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-magenta">Documentation</div>
+<div class="section-mark"></div>
+
+<h2>
+Installation Documentation
+</h2>
+
+<p>
+Full documentation of the installation in operation. The projection oscillates between collective memory states and the live presence of new participants, each scan permanently expanding the archive.
+</p>
+
+<div class="video-wrapper">
+<iframe 
+  src="https://player.vimeo.com/video/1189479707"
+  frameborder="0"
+  allow="autoplay; fullscreen; picture-in-picture"
+  allowfullscreen>
+</iframe>
+</div>
+
+<div class="caption">
+Realtime installation behaviour — scanner input, Kinect tracking and temporal projection states, Exalt Festival, Lyon.
+</div>
+
+</section>
+
+<!-- MEMORY ARCHIVE -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-violet">Concept</div>
+<div class="section-mark"></div>
+
+<h2>
+Accumulated Memory Archive
+</h2>
+
+<p>
+Each participant leaves behind a scanned bodily fragment that remains permanently integrated into the installation. Over time, the system progressively constructs a collective archive composed of overlapping silhouettes, traces and fragmented gestures — a space where past bodies become the environment for present ones.
+</p>
+
+<div class="full-image">
+<img src="assets/DSC_0205.JPG" class="zoomable">
+</div>
+
+<div class="caption-center">
+Archive state — accumulated visitor silhouettes composited into the projection space.
+</div>
+
+</section>
+
+<!-- SYSTEM ARCHITECTURE — physical pipeline -->
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-cyan">Architecture</div>
+<div class="section-mark"></div>
+
+<h2>
+System Architecture
+</h2>
+
+<p>
+The installation connected five hardware and software layers into a single interaction pipeline. A Flask interface running on a Raspberry Pi allowed participants to trigger scans directly from within the installation space, with all events communicated to TouchDesigner over UDP/IP.
+</p>
+
+<div class="pipeline">
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Input</div>
+      <div class="pipeline-title">Participant</div>
+      <div class="pipeline-desc">Visitor triggers a scan via the Flask web interface.</div>
+    </div>
+  </div>
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Control</div>
+      <div class="pipeline-title">Raspberry Pi</div>
+      <div class="pipeline-desc">Flask UI handles scan trigger, sends event over UDP/IP.</div>
+    </div>
+  </div>
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Capture</div>
+      <div class="pipeline-title">NAPS2 Scanner</div>
+      <div class="pipeline-desc">Physical scanner captures bodily trace as image file.</div>
+    </div>
+  </div>
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Processing</div>
+      <div class="pipeline-title">TouchDesigner</div>
+      <div class="pipeline-desc">Receives scan + Kinect data, drives projection states.</div>
+    </div>
+  </div>
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Output</div>
+      <div class="pipeline-title">Projector</div>
+      <div class="pipeline-desc">Full-wall projection — archive, live presence, and individual trace.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="caption" style="margin-top:28px;">
+Physical setup diagram — full pipeline from participant trigger to projection output.
+</div>
+
+<div class="diagram-grid" style="margin-top:28px;">
+<img src="assets/diagram_physical_setup.png" class="zoomable">
+<img src="assets/temporalinteraction.png" class="zoomable">
+</div>
+
+</div>
+
+</section>
+
+<!-- STATE MACHINE -->
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-violet">Interaction Logic</div>
+<div class="section-mark"></div>
+
+<h2>
+Temporal State Machine
+</h2>
+
+<p>
+Each scan triggers a timed sequence of projection states controlled by Timer CHOP segments and an onDone callback. The system moves participants through a four-stage temporal journey — from collective memory, through time, to their own individual trace — before returning the installation to its waiting state with the new scan integrated.
+</p>
+
+<div class="state-machine" style="margin-top:44px;">
+
+  <div class="state-row">
+    <div class="state-badge">
+      <div class="state-number">0</div>
+      <div class="state-name-label">Idle</div>
+    </div>
+    <div class="state-card">
+      <div class="state-card-title">Idle Archive</div>
+      <div class="state-card-desc">The installation waits for interaction. The projection displays the full accumulated archive — every visitor who came before, their silhouettes layered into a collective presence.</div>
+      <div class="state-card-tag">Accumulated scans — installation waiting</div>
+    </div>
+  </div>
+
+  <div class="state-row">
+    <div class="state-badge">
+      <div class="state-number">1</div>
+      <div class="state-name-label">Seg 0</div>
+    </div>
+    <div class="state-card">
+      <div class="state-card-title">The Past Surfaces</div>
+      <div class="state-card-desc">A scan is triggered. The system transitions to cached data: past silhouettes emerge and fill the space, introducing the new participant to the memory of everyone who came before them.</div>
+      <div class="state-card-tag">Cached data active — past silhouettes emerge</div>
+    </div>
+  </div>
+
+  <div class="state-row">
+    <div class="state-badge">
+      <div class="state-number">2</div>
+      <div class="state-name-label">Seg 1</div>
+    </div>
+    <div class="state-card">
+      <div class="state-card-title">Return to the Present</div>
+      <div class="state-card-desc">The Kinect activates. The participant's live body re-enters the image — their movement tracked and projected in real time, present alongside the echoes of past visitors.</div>
+      <div class="state-card-tag">Live Kinect body — present mode</div>
+    </div>
+  </div>
+
+  <div class="state-row">
+    <div class="state-badge">
+      <div class="state-number">3</div>
+      <div class="state-name-label">Seg 2</div>
+    </div>
+    <div class="state-card">
+      <div class="state-card-title">Individual Trace Revealed</div>
+      <div class="state-card-desc">The latest scan appears — the participant's own bodily imprint, freshly captured and now projected back to them. For a moment, the archive is about only them.</div>
+      <div class="state-card-tag">Scan reveal — individual trace</div>
+    </div>
+  </div>
+
+  <div class="state-row">
+    <div class="state-badge">
+      <div class="state-number">↩</div>
+      <div class="state-name-label">Done</div>
+    </div>
+    <div class="state-card">
+      <div class="state-card-title">Archive Grows</div>
+      <div class="state-card-desc">The sequence completes. The new scan is permanently integrated into the archive, and the installation returns to its idle state — now carrying one more trace.</div>
+      <div class="state-card-tag">Sequence finished — archive continues to grow</div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- SECOND VIDEO -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-cyan">Sequence</div>
+<div class="section-mark"></div>
+
+<h2>
+Realtime Temporal Sequence
+</h2>
+
+<p>
+Detail documentation of the state transition sequence — the system moving from idle archive through the four stages of the timed interaction loop. The full cycle is visible: collective memory, live presence, individual scan reveal, and return to idle.
+</p>
+
+<div class="video-wrapper">
+<iframe 
+  src="https://player.vimeo.com/video/1196430191"
+  frameborder="0"
+  allow="autoplay; fullscreen; picture-in-picture"
+  allowfullscreen>
+</iframe>
+</div>
+
+</section>
+
+<!-- STACK -->
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-magenta">Stack</div>
+<div class="section-mark"></div>
+
+<h2>
+System Components
+</h2>
+
+<div class="system-flow">
+  <span>TouchDesigner</span>
+  <span>Raspberry Pi</span>
+  <span>Flask UI</span>
+  <span>UDP / IP</span>
+  <span>Kinect</span>
+  <span>NAPS2 Scanner</span>
+  <span>Timer CHOP</span>
+  <span>Realtime Projection</span>
+</div>
+
+<p style="margin-top:36px;">
+The installation combined multiple realtime systems into a single interaction pipeline — Flask on Raspberry Pi for scan triggering, NAPS2 for capture, Kinect for live tracking, and TouchDesigner as the central environment controlling all projection states and scan accumulation logic.
+</p>
+
+</div>
+
+</section>
+
+<!-- FINAL TEXT -->
+
+<div class="final-text reveal">
+
+Reminiscence explores what it means to leave a mark in a shared space. The archive is never static — it grows with every participant, building a composite body assembled from everyone who stood in front of the scanner before.
+
+<br><br>
+
+<!--<strong>The installation doesn't just record presence. It makes presence accumulate.</strong>-->
+
+</div>
+
+<!-- PROJECT NAVIGATION -->
+
+<div class="project-navigation">
+    <a href="marbrerie.html" class="project-arrow">← Previous Project</a>
+    <a href="bpm_aura.html" class="project-arrow">Next Project →</a>
+</div>
+
+<!-- FOOTER -->
+
+<footer id="footer">
+
+<div>ninablvc@gmail.com</div>
+
+<div class="footer-links">
+  <a href="https://www.instagram.com/niinina_/" target="_blank">Instagram</a>
+  <a href="https://github.com/ninablxgo" target="_blank">GitHub</a>
+  <a href="https://www.linkedin.com/in/nina-blagojevic-9b9149105" target="_blank">LinkedIn</a>
+</div>
+
+</footer>
+
+</div>
+
+<!-- LIGHTBOX -->
+
+<div class="lightbox" id="lightbox">
+<img id="lightbox-img">
+</div>
+
+<script>
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+
+document.querySelectorAll(".zoomable").forEach(img=>{
+  img.addEventListener("click", ()=>{
+    lightbox.classList.add("active");
+    lightboxImg.src = img.src;
+  });
+});
+
+lightbox.addEventListener("click", ()=>{
+  lightbox.classList.remove("active");
+});
+
+const revealEls = document.querySelectorAll(".reveal");
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("in-view");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold:0.1 });
+
+revealEls.forEach(el => observer.observe(el));
+
+</script>
+
+</body>
+
+</html>

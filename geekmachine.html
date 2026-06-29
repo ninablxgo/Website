@@ -1,247 +1,878 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>GeekMachine — Nina Blagojevic</title>
+<html lang="en">
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geek-Machine — Nina Blagojevic</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
 
-@font-face {
-  font-family: 'Velvelyne';
-  src: url('assets/fonts/Velvelyne-Bold.woff2') format('woff2');
-  font-weight:bold;
+/* ============================= */
+/* RESET                          */
+/* ============================= */
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+::selection{ background:#d98aa3; color:#f7f1ee; }
+
+/* ============================= */
+/* TOKENS                         */
+/* ============================= */
+
+:root{
+  --bg:#f7f1ee;
+  --bg-raised:#fbf6f4;
+  --bg-raised-2:#f1e6ea;
+  --text:#2f2530;
+  --text-muted:#6f6275;
+  --text-faint:#a39aa8;
+  --magenta:#d98aa3;
+  --violet:#9678c9;
+  --cyan:#4f9d86;
+  --line:rgba(40,20,30,0.09);
+  --line-soft:rgba(40,20,30,0.05);
+  --gradient-main:linear-gradient(115deg, var(--magenta) 0%, var(--violet) 55%, var(--cyan) 100%);
+  --gradient-soft:linear-gradient(115deg, rgba(217,138,163,0.18) 0%, rgba(150,120,201,0.18) 55%, rgba(79,157,134,0.18) 100%);
+  --radius-lg:20px;
+  --radius-md:12px;
+  --radius-sm:8px;
 }
 
-/* SIGNAL FLOW */
-.signal-flow{
-  margin-top:25px;
-  padding:18px 22px;
-  background:#141414;
-  border-radius:8px;
-  font-size:0.95rem;
-  letter-spacing:0.2px;
-  color:#dcdcdc;
-}
+/* ============================= */
+/* BODY + GRAIN + GLOW            */
+/* ============================= */
 
 body{
-  background:#0e0e0e;
-  color:#eaeaea;
+  background:var(--bg);
+  color:var(--text);
   font-family:'Inter', sans-serif;
-  max-width:900px;
-  margin:auto;
-  padding:40px;
+  position:relative;
   line-height:1.7;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:-10%;
+  background:
+    radial-gradient(circle at 14% 10%, rgba(217,138,163,0.22), transparent 42%),
+    radial-gradient(circle at 86% 22%, rgba(79,157,134,0.15), transparent 44%),
+    radial-gradient(circle at 52% 90%, rgba(150,120,201,0.20), transparent 46%);
+  filter:blur(70px);
+  z-index:0;
+  pointer-events:none;
+  animation:drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes drift{
+  0%  { transform:translate(0,0) scale(1); }
+  100%{ transform:translate(-2%,2%) scale(1.06); }
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:180px 180px;
+  opacity:0.5;
+  mix-blend-mode:multiply;
+  z-index:0;
+  pointer-events:none;
+}
+
+@media(prefers-reduced-motion:reduce){ body::before{ animation:none; } }
+
+/* ============================= */
+/* LAYOUT                         */
+/* ============================= */
+
+.container{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:120px 60px 140px 60px;
+  position:relative;
+  z-index:1;
+}
+
+/* ============================= */
+/* NAVIGATION                     */
+/* ============================= */
+
+nav{
+  position:fixed; top:0; left:0;
+  width:100%;
+  padding:24px 60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(247,241,238,0.74);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+  z-index:999;
+}
+
+.logo{
+  font-family:'Unbounded', sans-serif;
+  font-size:14px; font-weight:600; letter-spacing:0.5px;
+  text-decoration:none; color:var(--text);
+}
+
+.nav-links{ display:flex; align-items:center; gap:34px; }
+
+.nav-links > a, .nav-item > a{
+  text-decoration:none; color:var(--text-muted); font-size:14px;
+  font-family:'Space Grotesk', sans-serif;
+  position:relative; transition:color 0.3s ease;
+}
+
+.nav-links > a:hover, .nav-item > a:hover{ color:var(--text); }
+
+.nav-links > a::after, .nav-item > a::after{
+  content:""; position:absolute; left:0; bottom:-6px;
+  width:0%; height:1px; background:var(--gradient-main); transition:width 0.3s ease;
+}
+
+.nav-links > a:hover::after, .nav-item > a:hover::after{ width:100%; }
+
+.nav-item{ position:relative; }
+
+.nav-item::after{
+  content:""; position:absolute; left:0; top:100%; width:100%; height:20px;
+}
+
+.dropdown{
+  position:absolute; top:100%; left:0;
+  display:flex; flex-direction:column; gap:8px;
+  padding:16px; min-width:220px;
+  background:rgba(251,246,244,0.94);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--line); border-radius:var(--radius-sm);
+  opacity:0; pointer-events:none; transform:translateY(8px); transition:all 0.25s ease;
+}
+
+.nav-item:hover .dropdown{ opacity:1; pointer-events:auto; transform:translateY(0); }
+
+.dropdown a{
+  font-size:13px; font-family:'Space Grotesk', sans-serif;
+  color:var(--text-faint); padding:4px 6px; border-radius:4px;
+  text-decoration:none; transition:color 0.2s;
+}
+
+.dropdown a:hover{ color:var(--text); background:var(--gradient-soft); }
+
+/* ============================= */
+/* HERO                           */
+/* ============================= */
+
+.hero{ margin-bottom:160px; }
+
+.hero-tag{
+  display:flex; align-items:center; gap:10px;
+  color:var(--cyan);
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px; margin-bottom:28px;
+  text-transform:uppercase; letter-spacing:2px;
 }
 
 h1{
-  font-family:'Velvelyne', serif;
-  font-size:34px;
-  margin-bottom:5px;
+  font-family:'Unbounded', sans-serif;
+  font-weight:800; font-size:96px; line-height:0.96;
+  letter-spacing:-2px; margin-bottom:44px;
 }
+
+h1 .accent{
+  background:var(--gradient-main);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+}
+
+.intro{
+  font-family:'Inter', sans-serif;
+  font-size:22px; font-weight:400; line-height:1.65;
+  width:100%; color:var(--text-muted); margin-bottom:90px;
+}
+
+.hero-image{
+  border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--line);
+}
+
+.hero-image img{
+  width:100%; height:80vh; object-fit:cover; display:block;
+}
+
+.caption-center{
+  font-family:'Space Grotesk', sans-serif; font-size:15px;
+  color:var(--text-faint); margin-top:18px; text-align:center;
+}
+
+/* ============================= */
+/* SECTIONS                       */
+/* ============================= */
+
+.section{ margin-top:170px; position:relative; }
+
+.section-mark{
+  width:46px; height:3px; border-radius:2px;
+  background:var(--gradient-main); margin-bottom:28px;
+}
+
+.eyebrow{
+  display:flex; align-items:center; gap:10px;
+  font-family:'Space Grotesk', sans-serif; font-size:12px;
+  font-weight:500; letter-spacing:2.5px; text-transform:uppercase; margin-bottom:16px;
+}
+
+.eyebrow.c-cyan   { color:var(--cyan); }
+.eyebrow.c-magenta{ color:var(--magenta); }
+.eyebrow.c-violet { color:var(--violet); }
 
 h2{
-  margin-top:60px;
-  font-weight:500;
+  font-family:'Unbounded', sans-serif;
+  font-size:36px; font-weight:600; letter-spacing:-0.5px; margin-bottom:26px;
 }
 
-.section{ margin-top:40px; }
-
-/* HERO IMAGES */
-.hero{
-  display:flex;
-  gap:20px;
-  flex-wrap:wrap;
+.section p{
+  width:100%; color:var(--text-muted);
+  font-family:'Inter', sans-serif; font-size:17px; line-height:1.85;
 }
 
-.hero img{
-  width:calc(33.33% - 14px);
-  border-radius:8px;
+/* PANELS */
+
+.panel{
+  background:var(--bg-raised); border:1px solid var(--line);
+  border-radius:var(--radius-lg); padding:56px;
+  position:relative; overflow:hidden;
 }
 
-/* MEDIA ROW */
-.media-row{
-  display:flex;
-  gap:50px;
-  align-items:flex-start;
-  flex-wrap:wrap;
-  position:relative;
+.panel::before{
+  content:""; position:absolute; top:0; left:0; right:0;
+  height:3px; background:var(--gradient-main);
 }
 
-.media-row iframe{
-  width:320px;
-  height:420px;
-  border-radius:8px;
-  border:none;
+/* ============================= */
+/* PIPELINE — hardware chain      */
+/* ============================= */
+
+.pipeline{
+  display:flex; align-items:stretch; flex-wrap:wrap;
+  gap:0; margin-top:44px; margin-bottom:8px;
 }
 
-/* ligne verticale style studio */
-.media-row::before{
-  content:"";
-  position:absolute;
-  left:360px;
-  top:0;
-  bottom:0;
-  width:1px;
-  background:#222;
+.pipeline-node{
+  flex:1; min-width:120px; display:flex;
+  flex-direction:column; position:relative;
 }
 
-.media-row video{
-  width:320px;
-  height:420px;
-  object-fit:cover;
-  border-radius:8px;
+.pipeline-node + .pipeline-node::before{
+  content:"→"; position:absolute; left:-14px; top:50%;
+  transform:translateY(-50%); font-size:18px;
+  color:var(--text-faint); z-index:2; pointer-events:none;
 }
 
-.media-text{
-  flex:1;
-  min-width:260px;
+.pipeline-node-inner{
+  flex:1; background:var(--bg-raised-2); border:1px solid var(--line);
+  border-radius:var(--radius-md); padding:20px 18px;
+  display:flex; flex-direction:column; gap:6px;
+  position:relative; overflow:hidden;
 }
 
-/* captions */
+.pipeline-node-inner::after{
+  content:""; position:absolute; bottom:0; left:0; right:0; height:2px;
+}
+
+.pipeline-node:nth-child(1) .pipeline-node-inner::after{ background:var(--magenta); }
+.pipeline-node:nth-child(2) .pipeline-node-inner::after{ background:var(--magenta); opacity:0.65; }
+.pipeline-node:nth-child(3) .pipeline-node-inner::after{ background:var(--violet); }
+.pipeline-node:nth-child(4) .pipeline-node-inner::after{ background:var(--violet); opacity:0.65; }
+.pipeline-node:nth-child(5) .pipeline-node-inner::after{ background:var(--cyan); }
+
+.pipeline-label{
+  font-family:'Space Grotesk', sans-serif; font-size:10px;
+  font-weight:500; letter-spacing:2px; text-transform:uppercase; color:var(--text-faint);
+}
+
+.pipeline-title{
+  font-family:'Unbounded', sans-serif; font-size:12px;
+  font-weight:600; color:var(--text); line-height:1.3;
+}
+
+.pipeline-desc{
+  font-family:'Inter', sans-serif; font-size:12.5px;
+  color:var(--text-muted); line-height:1.5; margin-top:4px;
+}
+
+/* ============================= */
+/* EVENT MAPPING CARDS            */
+/* trigger → physical response    */
+/* ============================= */
+
+.event-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:16px;
+  margin-top:40px;
+}
+
+.event-card{
+  background:var(--bg-raised-2); border:1px solid var(--line);
+  border-radius:var(--radius-md); padding:26px 22px;
+  display:flex; flex-direction:column; gap:12px;
+  position:relative; overflow:hidden;
+}
+
+.event-card::after{
+  content:""; position:absolute; bottom:0; left:0; right:0; height:2px;
+}
+
+.event-card:nth-child(1)::after{ background:var(--cyan); }
+.event-card:nth-child(2)::after{ background:var(--magenta); }
+.event-card:nth-child(3)::after{ background:var(--violet); }
+
+.event-trigger{
+  font-family:'Space Grotesk', sans-serif; font-size:11px;
+  font-weight:500; letter-spacing:2px; text-transform:uppercase;
+}
+
+.event-card:nth-child(1) .event-trigger{ color:var(--cyan); }
+.event-card:nth-child(2) .event-trigger{ color:var(--magenta); }
+.event-card:nth-child(3) .event-trigger{ color:var(--violet); }
+
+.event-title{
+  font-family:'Unbounded', sans-serif; font-size:15px;
+  font-weight:600; color:var(--text); line-height:1.3;
+}
+
+.event-desc{
+  font-family:'Inter', sans-serif; font-size:14.5px;
+  color:var(--text-muted); line-height:1.65;
+}
+
+.event-response{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:2px;
+}
+
+.event-chip{
+  padding:5px 11px; border-radius:var(--radius-sm);
+  font-family:'Space Grotesk', sans-serif; font-size:12px; font-weight:500;
+}
+
+.event-card:nth-child(1) .event-chip{ background:rgba(79,157,134,0.14); color:var(--cyan); border:1px solid rgba(79,157,134,0.22); }
+.event-card:nth-child(2) .event-chip{ background:rgba(217,138,163,0.14); color:var(--magenta); border:1px solid rgba(217,138,163,0.22); }
+.event-card:nth-child(3) .event-chip{ background:rgba(150,120,201,0.14); color:var(--violet); border:1px solid rgba(150,120,201,0.22); }
+
+/* ============================= */
+/* GALLERY                        */
+/* ============================= */
+
+.gallery{
+  display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:50px;
+}
+
+.gallery img{
+  width:100%; display:block;
+  border-radius:var(--radius-md); border:1px solid var(--line);
+  transition:transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.gallery img:hover{
+  transform:translateY(-4px);
+  box-shadow:0 24px 60px -20px rgba(150,120,201,0.30);
+}
+
 .caption{
-  font-size:0.9rem;
-  opacity:0.7;
-  margin-top:8px;
+  font-family:'Space Grotesk', sans-serif; font-size:15px;
+  color:var(--text-faint); margin-top:18px; width:100%;
 }
 
-.caption-left{
-  font-size:0.9rem;
-  opacity:0.6;
-  margin-top:15px;
-  text-align:left;
+/* ============================= */
+/* VIDEO                          */
+/* ============================= */
+
+.video-wrapper{
+  position:relative; padding-bottom:56.25%; height:0;
+  overflow:hidden; margin-top:44px;
+  border-radius:var(--radius-lg); border:1px solid var(--line);
 }
 
-/* LIGHTBOX */
+.video-wrapper iframe{
+  position:absolute; top:0; left:0; width:100%; height:100%; border:0;
+}
+
+/* ============================= */
+/* TECH TAGS                      */
+/* ============================= */
+
+.system-flow{
+  display:flex; flex-wrap:wrap; gap:14px; margin-top:36px; margin-bottom:8px;
+}
+
+.system-flow span{
+  display:flex; align-items:center; gap:8px;
+  padding:11px 18px 11px 14px; border:1px solid var(--line);
+  border-radius:16px 16px 16px 4px;
+  font-family:'Space Grotesk', sans-serif; font-size:13.5px;
+  color:var(--text); background:var(--bg-raised-2);
+  transition:border-color 0.3s ease, transform 0.3s ease;
+}
+
+.system-flow span::before{
+  content:""; width:6px; height:6px; border-radius:50%; flex-shrink:0;
+}
+
+.system-flow span:nth-of-type(3n+1)::before{ background:var(--magenta); }
+.system-flow span:nth-of-type(3n+2)::before{ background:var(--cyan); }
+.system-flow span:nth-of-type(3n)::before  { background:var(--violet); }
+
+.system-flow span:hover{ border-color:rgba(40,20,30,0.18); transform:translateY(-2px); }
+
+/* ============================= */
+/* FINAL TEXT                     */
+/* ============================= */
+
+.final-text{
+  margin-top:190px; width:100%;
+  font-family:'Inter', sans-serif; font-size:21px;
+  font-weight:400; line-height:1.75; color:var(--text-muted);
+}
+
+.final-text strong{ color:var(--text); font-weight:500; }
+
+/* ============================= */
+/* PROJECT NAVIGATION             */
+/* ============================= */
+
+.project-navigation{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-top:170px; padding-top:36px; border-top:1px solid var(--line);
+}
+
+.project-arrow{
+  text-decoration:none; color:var(--text-muted);
+  font-family:'Space Grotesk', sans-serif; font-size:13px;
+  letter-spacing:0.5px; transition:all 0.3s ease;
+}
+
+.project-arrow:hover{ color:var(--text); }
+
+/* ============================= */
+/* LIGHTBOX                       */
+/* ============================= */
+
 .lightbox{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.85);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity 0.35s ease;
+  position:fixed; inset:0; background:rgba(20,12,16,0.92);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.35s ease; z-index:9999;
 }
 
-.lightbox.active{
-  opacity:1;
-  pointer-events:auto;
-}
+.lightbox.active{ opacity:1; pointer-events:auto; }
 
 .lightbox img{
-  max-width:90vw;
-  max-height:90vh;
-  object-fit:contain;
+  max-width:92vw; max-height:92vh; object-fit:contain; border-radius:4px;
 }
 
-.zoomable{ cursor:pointer; }
+.zoomable{ cursor:pointer; transition:opacity 0.3s ease; }
+.zoomable:hover{ opacity:0.9; }
+
+/* ============================= */
+/* FOOTER                         */
+/* ============================= */
+
+footer{
+  margin-top:150px; padding-top:40px; border-top:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:20px;
+  font-family:'Space Grotesk', sans-serif; color:var(--text-muted); font-size:14px;
+}
+
+.footer-links{ display:flex; gap:24px; }
+
+.footer-links a{ text-decoration:none; color:var(--text); position:relative; }
+
+.footer-links a::after{
+  content:""; position:absolute; left:0; bottom:-6px;
+  width:0%; height:1px; background:var(--gradient-main); transition:width 0.3s;
+}
+
+.footer-links a:hover::after{ width:100%; }
+
+a:focus-visible{ outline:2px solid var(--violet); outline-offset:3px; border-radius:4px; }
+
+/* SCROLL REVEAL */
+
+.reveal{ opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.in-view{ opacity:1; transform:translateY(0); }
+
+@media(prefers-reduced-motion:reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+/* ============================= */
+/* RESPONSIVE                     */
+/* ============================= */
+
+@media(max-width:1100px){
+  .pipeline{ flex-direction:column; gap:8px; }
+  .pipeline-node + .pipeline-node::before{ content:"↓"; left:50%; top:-18px; transform:translateX(-50%); }
+}
+
+@media(max-width:1000px){
+  h1{ font-size:62px; letter-spacing:-1px; }
+  .intro{ font-size:20px; }
+  .hero-image img{ height:62vh; }
+  .event-grid{ grid-template-columns:1fr; }
+  .panel{ padding:36px; }
+}
+
+@media(max-width:700px){
+  .container{ padding:110px 22px 100px 22px; }
+  nav{ padding:20px 22px; }
+  .nav-links{ gap:16px; flex-wrap:wrap; justify-content:flex-end; }
+  h1{ font-size:42px; letter-spacing:-0.5px; }
+  h2{ font-size:26px; }
+  .intro{ font-size:18px; }
+  .section p{ font-size:16px; }
+  .gallery{ grid-template-columns:1fr; }
+  .event-grid{ grid-template-columns:1fr; }
+  .final-text{ font-size:19px; }
+  .panel{ padding:26px; }
+  footer{ flex-direction:column; align-items:flex-start; }
+}
 
 </style>
+
 </head>
 
 <body>
 
-<h1>GeekMachine — Biometric Game Interface</h1>
-<p style="color:#69e1ff;">Game data to ecological feedback loop</p>
+<!-- NAVIGATION -->
 
-<div class="section">
+<nav>
+<a href="index.html" class="logo">NINA BLAGOJEVIC</a>
+<div class="nav-links">
+
+  <div class="nav-item">
+    <a href="">Interactive Works</a>
+    <div class="dropdown">
+      <a href="chat.html">Participatory Chat</a>
+      <a href="postermusical.html">Poster Musical</a>
+      <a href="marbrerie.html">Marbrerie</a>
+      <a href="reminiscence.html">Reminiscence</a>
+      <a href="bpm_aura.html">BPM Aura</a>
+    </div>
+  </div>
+
+  <div class="nav-item">
+    <a href="">Houdini / FX</a>
+    <div class="dropdown">
+      <a href="">Particles</a>
+      <a href="">Fluid Experiments</a>
+      <a href="">Procedural Growth</a>
+    </div>
+  </div>
+
+  <div class="nav-item">
+    <a href="">Personal Projects</a>
+    <div class="dropdown">
+      <a href="animalmachine.html">Animal-Machine</a>
+      <a href="geekmachine.html">Geek-Machine</a>
+    </div>
+  </div>
+
+  <a href="#footer">Contact</a>
+
+</div>
+</nav>
+
+<!-- MAIN -->
+
+<div class="container">
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="hero-tag">
+Ecological Interface / Riot API / Raspberry Pi
+</div>
+
+<h1>
+Geek&#8209;<span class="accent">Machine</span>
+</h1>
+
+<p class="intro">
+A hybrid sculpture exploring the relationship between competitive online behaviour and ecological systems. The installation retrieves historical match data from the Riot Games API, translating invisible gameplay metrics into tangible environmental consequences — water, sound and biological feedback entangled with a living plant.
+</p>
+
+<div class="hero-image">
+<img src="assets/geekmachine_1.jpg" class="zoomable">
+</div>
+
+<div class="caption-center">
+3D printed sculpture with Raspberry Pi–driven API interaction and environmental feedback system, 2024.
+</div>
+
+</section>
+
+<!-- INSTALLATION VIEWS -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-magenta">On Display</div>
+<div class="section-mark"></div>
+
+<h2>Installation Views</h2>
 
 <p>
-GeekMachine is a hybrid sculpture exploring the relationship between competitive online behaviour and ecological systems.
-The installation retrieves historical match data from the Riot Games API, looping through a player’s recent games to generate asynchronous interactions
-between past gameplay events and a living system.
+The sculpture functions as a living interface — part machine, part organism. Its physical states change according to remote gameplay events, making the boundary between digital performance and material care continuously visible.
 </p>
 
+<div class="gallery">
+<img src="assets/geekmachine_2.jpg" class="zoomable">
+<img src="assets/geekmachine_3.jpg" class="zoomable">
 </div>
 
-<!-- HERO IMAGES -->
-<div class="section hero">
-
-  <img class="zoomable" src="assets/geekmachine_1.jpg">
-  <img class="zoomable" src="assets/geekmachine_2.jpg">
-  <img class="zoomable" src="assets/geekmachine_3.jpg">
-
+<div class="caption">
+Installation views — physical state of the sculpture reflects recent gameplay history retrieved from the Riot API.
 </div>
 
-<div class="caption-left">
-<em>GeekMachine</em>, 3D printed sculpture with Raspberry Pi–driven API interaction and environmental feedback system, 2024
-</div>
+</section>
 
-<div class="section">
+<!-- SYSTEM ARCHITECTURE -->
 
-<h2>System Logic</h2>
+<section class="section reveal">
+<div class="panel">
 
-<div class="signal-flow">
-Riot API (match history) → Python Parser → Raspberry Pi GPIO → Pump / LED / Audio  
-<br>
-Moisture Sensor → Feedback Loop → Watering Override
-</div>
+<div class="eyebrow c-cyan">Architecture</div>
+<div class="section-mark"></div>
+
+<h2>System Architecture</h2>
 
 <p>
-The system retrieves the latest <em>League of Legends</em> matches through the Riot Games API, looping through the twenty most recent games.
-Each gameplay event triggers specific physical responses:
+A Raspberry Pi runs a Python environment connecting continuously to the Riot Games API, looping through the twenty most recent League of Legends matches. Gameplay events are parsed and translated into GPIO triggers that drive the sculpture's physical outputs — bridging cloud data and living matter through a single-board computer.
 </p>
 
-<ul>
-<li>If a match is won, a water pump is activated to irrigate the plant.</li>
-<li>A soil moisture sensor prevents activation when the environment is already hydrated, introducing a biological constraint to the reward system.</li>
-<li>Enemy kills trigger a LED flash and a low growl sound played through speakers.</li>
-</ul>
+<div class="pipeline">
 
-<p>
-This layered logic transforms competitive metrics into a fragile ecosystem where digital success does not always translate into physical action.
-</p>
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Source</div>
+      <div class="pipeline-title">Riot Games API</div>
+      <div class="pipeline-desc">Recent match history — last 20 games, parsed per event type.</div>
+    </div>
+  </div>
 
-</div>
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Parser</div>
+      <div class="pipeline-title">Python Script</div>
+      <div class="pipeline-desc">Event classification — win, kill, sensor gate.</div>
+    </div>
+  </div>
 
-<!-- VIDEO + TEXT -->
-<div class="section media-row">
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Control</div>
+      <div class="pipeline-title">Raspberry Pi</div>
+      <div class="pipeline-desc">GPIO orchestration, moisture sensor reading, output routing.</div>
+    </div>
+  </div>
 
-  <iframe 
-    src="https://player.vimeo.com/video/1168720098"
-    allow="autoplay; fullscreen; picture-in-picture"
-    allowfullscreen>
-  </iframe>
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Actuators</div>
+      <div class="pipeline-title">Pump / LED / Audio</div>
+      <div class="pipeline-desc">Physical outputs triggered by classified events.</div>
+    </div>
+  </div>
 
-  <div class="media-text">
-
-    <h2>Technical Implementation</h2>
-
-    <p>
-A Raspberry Pi runs a Python environment connecting to the Riot API while simultaneously controlling hardware outputs.
-Game events are parsed in real-time and mapped to GPIO triggers driving the pump relay, LED feedback and audio playback.
-</p>
-
-    <p>
-The moisture sensor introduces a feedback loop preventing overwatering, allowing the living system to resist purely algorithmic control.
-This constraint became a central conceptual element, shifting the sculpture away from direct automation toward negotiated interaction.
-</p>
-
+  <div class="pipeline-node">
+    <div class="pipeline-node-inner">
+      <div class="pipeline-label">Living System</div>
+      <div class="pipeline-title">Plant + Soil Sensor</div>
+      <div class="pipeline-desc">Biological state feeds back into the system as a moisture gate.</div>
+    </div>
   </div>
 
 </div>
 
-<div class="section">
+</div>
+</section>
+
+<!-- EVENT MAPPING -->
+
+<section class="section reveal">
+<div class="panel">
+
+<div class="eyebrow c-violet">Behaviour Logic</div>
+<div class="section-mark"></div>
+
+<h2>Gameplay Event Mapping</h2>
+
+<p>
+Each category of gameplay event triggers a distinct physical response. The sculpture doesn't simply react — it maintains a fragile negotiation between algorithmic rhythm and biological constraint. The plant's soil moisture state acts as a veto over the irrigation system, making the living organism an active participant in its own care.
+</p>
+
+<div class="event-grid">
+
+  <div class="event-card">
+    <div class="event-trigger">Event — Match Won</div>
+    <div class="event-title">Irrigation</div>
+    <div class="event-desc">
+      A game win triggers the water pump, irrigating the plant. Victory becomes an act of care — but only if the soil sensor permits it.
+    </div>
+    <div class="event-response">
+      <span class="event-chip">Water pump ON</span>
+      <span class="event-chip">Moisture gate</span>
+    </div>
+  </div>
+
+  <div class="event-card">
+    <div class="event-trigger">Event — Enemy Kill</div>
+    <div class="event-title">Sensory Feedback</div>
+    <div class="event-desc">
+      Each kill triggers a rapid LED flash and a short audio cue. Aggression becomes light and sound — the sculpture reacts to violence without rewarding it with growth.
+    </div>
+    <div class="event-response">
+      <span class="event-chip">LED flash</span>
+      <span class="event-chip">Audio playback</span>
+    </div>
+  </div>
+
+  <div class="event-card">
+    <div class="event-trigger">Constraint — Soil Sensor</div>
+    <div class="event-title">Biological Gate</div>
+    <div class="event-desc">
+      The moisture sensor monitors soil saturation continuously. When the plant is already sufficiently watered, pump triggers from wins are blocked — introducing biological resistance to algorithmic control.
+    </div>
+    <div class="event-response">
+      <span class="event-chip">Overwater prevention</span>
+      <span class="event-chip">Living veto</span>
+    </div>
+  </div>
+
+</div>
+
+</div>
+</section>
+
+<!-- TECHNICAL IMPLEMENTATION -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-cyan">Implementation</div>
+<div class="section-mark"></div>
+
+<h2>Technical Implementation</h2>
+
+<p>
+The Raspberry Pi runs a continuous polling loop, querying the Riot API at set intervals and comparing retrieved match IDs against a local cache to detect new games. On a new result, the event parser classifies the outcome and dispatches the appropriate GPIO signals — decoupling the API rhythm from the physical response so the sculpture operates asynchronously relative to actual play sessions.
+</p>
+
+<div class="video-wrapper">
+<iframe 
+  src="https://player.vimeo.com/video/1168720098"
+  frameborder="0"
+  allow="autoplay; fullscreen; picture-in-picture"
+  allowfullscreen>
+</iframe>
+</div>
+
+</section>
+
+<!-- STACK -->
+
+<section class="section reveal">
+<div class="panel">
+
+<div class="eyebrow c-magenta">Stack</div>
+<div class="section-mark"></div>
+
+<h2>Technical Stack</h2>
+
+<div class="system-flow">
+  <span>Riot Games API</span>
+  <span>Python</span>
+  <span>Raspberry Pi</span>
+  <span>GPIO</span>
+  <span>Pump Relay</span>
+  <span>LED Control</span>
+  <span>Audio Playback</span>
+  <span>Moisture Sensor</span>
+  <span>3D Printing</span>
+</div>
+
+<p style="margin-top:36px;">
+All logic runs locally on the Raspberry Pi — no external server required. The Python environment handles API polling, event classification, GPIO dispatch and sensor feedback in a single continuous loop.
+</p>
+
+</div>
+</section>
+
+<!-- RESEARCH -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-violet">Research Direction</div>
+<div class="section-mark"></div>
 
 <h2>Research Direction</h2>
 
 <p>
-GeekMachine investigates how data-driven systems can produce intimate relationships between players and non-human entities.
-By translating invisible gameplay metrics into tangible environmental consequences, the project questions the logic of optimisation embedded in digital culture.
-The sculpture becomes a mediator between performance, care and ecological balance.
+Geek-Machine investigates how data-driven systems can produce intimate relationships between players and non-human entities. By translating invisible gameplay metrics into tangible environmental consequences, the project questions the optimisation logic embedded in digital culture — the assumption that performance should be maximised without ecological cost.
 </p>
+
+<br>
+
+<p>
+The sculpture becomes a mediator between performance, care and ecological balance. The soil moisture sensor — the one component that answers to the plant rather than to the API — is the critical element: it introduces a biological rhythm that resists the purely algorithmic cadence of the match loop.
+</p>
+
+</section>
+
+<!-- FINAL TEXT -->
+
+<div class="final-text reveal">
+The project emerged from an interest in transforming abstract online performance into physical responsibility. Instead of remaining confined to competitive interfaces, gameplay statistics acquire material consequences — water, light, sound, growth.
+
+<br><br>
+
+<strong>Geek-Machine proposes a speculative ecosystem where optimisation no longer guarantees control</strong>, and where digital behaviour becomes entangled with the maintenance of a living organism.
+</div>
+
+<!-- PROJECT NAVIGATION -->
+
+<div class="project-navigation">
+  <a href="reminiscence.html" class="project-arrow">← Previous Project</a>
+  <a href="animalmachine.html" class="project-arrow">Next Project →</a>
+</div>
+
+<!-- FOOTER -->
+
+<footer id="footer">
+<div>ninablvc@gmail.com</div>
+<div class="footer-links">
+  <a href="https://www.instagram.com/niinina_/" target="_blank">Instagram</a>
+  <a href="https://github.com/ninablxgo" target="_blank">GitHub</a>
+  <a href="https://www.linkedin.com/in/nina-blagojevic-9b9149105" target="_blank">LinkedIn</a>
+</div>
+</footer>
 
 </div>
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox">
-  <img id="lightbox-img">
+<img id="lightbox-img">
 </div>
 
 <script>
+
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
 
@@ -255,6 +886,20 @@ document.querySelectorAll(".zoomable").forEach(img=>{
 lightbox.addEventListener("click", ()=>{
   lightbox.classList.remove("active");
 });
+
+const revealEls = document.querySelectorAll(".reveal");
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("in-view");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold:0.1 });
+
+revealEls.forEach(el => observer.observe(el));
+
 </script>
 
 </body>

@@ -1,283 +1,1279 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Realtime Participatory Interface — Nina Blagojevic</title>
+<html lang="en">
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Club Reverie — Nina Blagojevic</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
 
-/* 🔤 TYPO */
-@font-face {
-  font-family: 'Velvelyne';
-  src: url('assets/fonts/Velvelyne-Bold.woff2') format('woff2');
-  font-weight: bold;
+/* ============================= */
+/* RESET                          */
+/* ============================= */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
+
+html{
+  scroll-behavior:smooth;
+}
+
+::selection{
+  background:#d98aa3;
+  color:#f7f1ee;
+}
+
+/* ============================= */
+/* TOKENS — soft / pastel / grain */
+/* ============================= */
+
+:root{
+
+  --bg:#f7f1ee;
+  --bg-raised:#fbf6f4;
+  --bg-raised-2:#f1e6ea;
+
+  --text:#2f2530;
+  --text-muted:#6f6275;
+  --text-faint:#a39aa8;
+
+  --magenta:#d98aa3;
+  --violet:#9678c9;
+  --cyan:#4f9d86;
+
+  --line:rgba(40,20,30,0.09);
+  --line-soft:rgba(40,20,30,0.05);
+
+  --gradient-main:linear-gradient(115deg, var(--magenta) 0%, var(--violet) 55%, var(--cyan) 100%);
+  --gradient-soft:linear-gradient(115deg, rgba(217,138,163,0.18) 0%, rgba(150,120,201,0.18) 55%, rgba(79,157,134,0.18) 100%);
+
+  --radius-lg:20px;
+  --radius-md:12px;
+  --radius-sm:8px;
+}
+
+/* ============================= */
+/* BODY                           */
+/* ============================= */
 
 body{
-  background:#0e0e0e;
-  color:#eaeaea;
+  background:var(--bg);
+  color:var(--text);
   font-family:'Inter', sans-serif;
-  max-width:900px;
-  margin:auto;
-  padding:40px;
+  position:relative;
   line-height:1.7;
+  overflow-x:hidden;
 }
 
-/* TITRES */
-h1{
-  font-family:'Velvelyne', serif;
-  font-size:34px;
-  letter-spacing:0.6px;
-  margin-bottom:5px;
-  line-height:1.1;
+/* ambient pastel wash, fixed behind everything */
+
+body::before{
+
+  content:"";
+
+  position:fixed;
+  inset:-10%;
+
+  background:
+    radial-gradient(circle at 18% 12%, rgba(217,138,163,0.24), transparent 42%),
+    radial-gradient(circle at 85% 18%, rgba(79,157,134,0.18), transparent 44%),
+    radial-gradient(circle at 50% 85%, rgba(150,120,201,0.20), transparent 46%);
+
+  filter:blur(70px);
+
+  z-index:0;
+  pointer-events:none;
+
+  animation:drift 26s ease-in-out infinite alternate;
 }
+
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(-2%,2%) scale(1.06); }
+}
+
+/* fine film grain, sits above the wash, below content */
+
+body::after{
+
+  content:"";
+
+  position:fixed;
+  inset:0;
+
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  background-size:180px 180px;
+
+  opacity:0.5;
+  mix-blend-mode:multiply;
+
+  z-index:0;
+  pointer-events:none;
+}
+
+@media(prefers-reduced-motion:reduce){
+  body::before{ animation:none; }
+}
+
+/* CONTAINER */
+
+.container{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:120px 60px 140px 60px;
+  position:relative;
+  z-index:1;
+}
+
+/* ============================= */
+/* NAVIGATION                     */
+/* ============================= */
+
+nav{
+
+  position:fixed;
+  top:0;
+  left:0;
+
+  width:100%;
+
+  padding:24px 60px;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  background:rgba(247,241,238,0.74);
+
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+
+  z-index:999;
+}
+
+.logo{
+  font-family:'Unbounded', sans-serif;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:0.5px;
+
+  text-decoration:none;
+  color:var(--text);
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:34px;
+}
+
+.nav-links > a, .nav-item > a{
+  text-decoration:none;
+  color:var(--text-muted);
+  font-size:14px;
+  font-family:'Space Grotesk', sans-serif;
+
+  position:relative;
+  transition:color 0.3s ease;
+}
+
+.nav-links > a:hover, .nav-item > a:hover{
+  color:var(--text);
+}
+
+.nav-links > a::after, .nav-item > a::after{
+  content:"";
+
+  position:absolute;
+  left:0;
+  bottom:-6px;
+
+  width:0%;
+  height:1px;
+
+  background:var(--gradient-main);
+
+  transition:width 0.3s ease;
+}
+
+.nav-links > a:hover::after, .nav-item > a:hover::after{
+  width:100%;
+}
+
+.nav-item{
+  position:relative;
+}
+
+.nav-item::after{
+  content:"";
+
+  position:absolute;
+
+  left:0;
+  top:100%;
+
+  width:100%;
+  height:20px;
+}
+
+.dropdown{
+
+  position:absolute;
+
+  top:100%;
+  left:0;
+
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+
+  padding:16px;
+  min-width:220px;
+
+  background:rgba(251,246,244,0.94);
+
+  backdrop-filter:blur(14px);
+
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+
+  opacity:0;
+  pointer-events:none;
+
+  transform:translateY(8px);
+
+  transition:all 0.25s ease;
+}
+
+.nav-item:hover .dropdown{
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0px);
+}
+
+.dropdown a{
+  font-size:13px;
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-faint);
+  padding:4px 6px;
+  border-radius:4px;
+}
+
+.dropdown a:hover{
+  color:var(--text);
+  background:var(--gradient-soft);
+}
+
+/* ============================= */
+/* HERO                           */
+/* ============================= */
+
+.hero{
+  margin-bottom:160px;
+}
+
+.hero-tag{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  color:var(--cyan);
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  margin-bottom:28px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--magenta);
+  box-shadow:0 0 0 0 rgba(217,138,163,0.6);
+  animation:pulse 2.2s infinite;
+}
+
+@keyframes pulse{
+  0%{ box-shadow:0 0 0 0 rgba(217,138,163,0.55); }
+  70%{ box-shadow:0 0 0 8px rgba(217,138,163,0); }
+  100%{ box-shadow:0 0 0 0 rgba(217,138,163,0); }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .live-dot{ animation:none; }
+}
+
+h1{
+  font-family:'Unbounded', sans-serif;
+  font-weight:800;
+
+  font-size:96px;
+  line-height:0.96;
+  letter-spacing:-1px;
+
+  margin-bottom:44px;
+
+  max-width:1200px;
+}
+
+h1 .accent{
+  background:var(--gradient-main);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+}
+
+.intro{
+  font-family:'Inter', sans-serif;
+  font-size:23px;
+  font-weight:400;
+  line-height:1.6;
+
+  width:100%;
+
+  color:var(--text-muted);
+
+  margin-bottom:90px;
+}
+
+.hero-image{
+  position:relative;
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+
+.hero-image img{
+  width:100%;
+  height:78vh;
+
+  object-fit:cover;
+
+  display:block;
+}
+
+.caption{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:15px;
+  color:var(--text-faint);
+
+  margin-top:18px;
+}
+
+.caption-center{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:15px;
+  color:var(--text-faint);
+
+  margin-top:18px;
+
+  text-align:center;
+}
+
+/* ============================= */
+/* SECTIONS / STRUCTURE           */
+/* ============================= */
+
+.section{
+  margin-top:170px;
+  position:relative;
+}
+
+.section-mark{
+  width:46px;
+  height:3px;
+  border-radius:2px;
+  background:var(--gradient-main);
+  margin-bottom:28px;
+}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  font-family:'Space Grotesk', sans-serif;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+
+  margin-bottom:16px;
+}
+
+.eyebrow.c-cyan{ color:var(--cyan); }
+.eyebrow.c-magenta{ color:var(--magenta); }
+.eyebrow.c-violet{ color:var(--violet); }
 
 h2{
-  font-weight:500;
-  margin-top:60px;
+  font-family:'Unbounded', sans-serif;
+  font-size:38px;
+  font-weight:600;
+  letter-spacing:-0.5px;
+
+  margin-bottom:26px;
 }
 
-/* 🔥 SOUS TITRE ROSE */
-.subtitle{
-  color:#ff6ff8;
+.section p{
+  width:100%;
+
+  color:var(--text-muted);
+  font-family:'Inter', sans-serif;
+  font-size:17px;
+
+  line-height:1.85;
 }
 
-.section{ margin-top:40px; }
+.section p + br + p{
+  margin-top:0;
+}
 
-.intro-text{
-  margin-top:70px;
-  max-width:700px;
+/* PANELS — used for the more "technical / system" sections */
+
+.panel{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+
+  padding:56px;
+
+  position:relative;
+  overflow:hidden;
+}
+
+.panel::before{
+  content:"";
+
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+
+  height:3px;
+
+  background:var(--gradient-main);
+}
+
+.panel .section p{
+  color:var(--text-muted);
+}
+
+/* TAGS — chat-bubble pills, the page's signature motif */
+
+.system-flow{
+
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+
+  margin-top:36px;
+  margin-bottom:8px;
+}
+
+.system-flow span{
+
+  display:flex;
+  align-items:center;
+  gap:8px;
+
+  padding:11px 18px 11px 14px;
+
+  border:1px solid var(--line);
+  border-radius:16px 16px 16px 4px;
+
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13.5px;
+  color:var(--text);
+
+  background:var(--bg-raised-2);
+
+  transition:border-color 0.3s ease, transform 0.3s ease;
+}
+
+.system-flow span::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.system-flow span:nth-of-type(3n+1)::before{ background:var(--magenta); }
+.system-flow span:nth-of-type(3n+2)::before{ background:var(--cyan); }
+.system-flow span:nth-of-type(3n)::before{ background:var(--violet); }
+
+.system-flow span:hover{
+  border-color:rgba(40,20,30,0.18);
+  transform:translateY(-2px);
+}
+
+/* GALLERY */
+
+.gallery{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+
+  margin-top:50px;
+}
+
+.gallery img{
+  width:100%;
+  display:block;
+
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+
+  transition:transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.gallery img:hover{
+  transform:translateY(-4px);
+  box-shadow:0 24px 60px -20px rgba(150,120,201,0.35);
+}
+
+/* VIDEO */
+
+.video-row{
+
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+
+  margin-top:50px;
+
+  max-width:1100px;
+
   margin-left:auto;
   margin-right:auto;
 }
 
-/* MEDIA */
-img, video{
+video{
   width:100%;
-  margin-top:15px;
-  border-radius:8px;
-}
-
-/* HERO */
-.hero-images{
-  display:flex;
-  gap:20px;
-}
-
-.hero-images img{
-  width:50%;
-  max-height:520px;
-  object-fit:cover;
-}
-
-/* VIDEOS */
-.video-row{
-  display:flex;
-  gap:20px;
-}
-
-.video-row video{
-  width:50%;
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
 }
 
 /* DIAGRAM */
+
 .diagram{
-  background:#141414;
-  padding:20px;
-  border-radius:8px;
-  margin-top:20px;
+  margin-top:44px;
 }
 
-/* 🔥 DEVELOPMENT MATERIAL */
-.dev-row{
-  display:flex;
-  gap:40px;
-  align-items:flex-start;
+.diagram img{
+  width:100%;
+  max-width:900px;
+  display:block;
+  margin:0 auto;
+
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+}
+
+.diagram-caption{
+  margin-top:18px;
+  text-align:center;
+
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-faint);
+  font-size:15px;
+}
+
+/* DEVELOPMENT / TECHNICAL WORKFLOW */
+
+.dev-grid{
+
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:32px;
+
+  margin-top:44px;
+  align-items:start;
 }
 
 .dev-item{
-  flex:1;
-}
-
-/* 👇 IMPORTANT : resize propre du clubchat */
-.dev-item.ui img{
-  max-width:340px;
-}
-
-/* captions */
-.caption{
-  font-size:0.9rem;
-  opacity:0.7;
-  margin-top:8px;
-}
-
-/* IMAGE FINALE */
-.center-image{
   display:flex;
-  justify-content:center;
+  flex-direction:column;
+
+  background:var(--bg-raised-2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+
+  padding:20px;
 }
 
-.center-image img{
-  max-width:500px;
+.dev-item img{
+  width:100%;
+  display:block;
+
+  border-radius:var(--radius-sm);
 }
 
-/* LIGHTBOX */
+.interface-image{
+  max-width:100%;
+}
+
+.dev-caption{
+
+  margin-top:16px;
+
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-faint);
+  font-size:15px;
+
+  line-height:1.7;
+}
+
+/* FINAL TEXT */
+
+.final-text{
+
+  margin-top:190px;
+
+  width:100%;
+
+  font-family:'Inter', sans-serif;
+  font-size:21px;
+  font-weight:400;
+  line-height:1.75;
+
+  color:var(--text-muted);
+}
+
+.final-text strong{
+  color:var(--text);
+  font-weight:500;
+}
+
+/* PROJECT NAVIGATION */
+
+.project-navigation{
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  margin-top:170px;
+
+  padding-top:36px;
+  border-top:1px solid var(--line);
+}
+
+.project-arrow{
+
+  text-decoration:none;
+  color:var(--text-muted);
+
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  letter-spacing:0.5px;
+
+  transition:all 0.3s ease;
+}
+
+.project-arrow:hover{
+  color:var(--text);
+  transform:translateX(3px);
+}
+
+/* ============================= */
+/* LIGHTBOX                       */
+/* ============================= */
+
 .lightbox{
   position:fixed;
   inset:0;
-  background:rgba(0,0,0,0);
-  backdrop-filter:blur(0px);
+
+  background:rgba(20,12,16,0.92);
+
   display:flex;
   align-items:center;
   justify-content:center;
+
   opacity:0;
   pointer-events:none;
-  transition:opacity 0.35s ease, backdrop-filter 0.35s ease;
-  z-index:999;
+
+  transition:opacity 0.35s ease;
+
+  z-index:9999;
 }
 
 .lightbox.active{
   opacity:1;
   pointer-events:auto;
-  backdrop-filter:blur(6px);
-  background:rgba(0,0,0,0.85);
 }
 
 .lightbox img{
-  width:auto;
-  height:auto;
-  max-width:90vw;
-  max-height:90vh;
-  object-fit:contain;
-  transform:scale(0.95);
-  transition:transform 0.35s ease;
-}
+  max-width:92vw;
+  max-height:92vh;
 
-.lightbox.active img{
-  transform:scale(1);
+  object-fit:contain;
+
+  border-radius:4px;
 }
 
 .zoomable{
   cursor:pointer;
+  transition:opacity 0.3s ease;
 }
 
-.italic-note{
-  font-style: italic;
-  opacity:0.85;
+.zoomable:hover{
+  opacity:0.9;
+}
+
+/* ============================= */
+/* FOOTER                         */
+/* ============================= */
+
+footer{
+
+  margin-top:150px;
+
+  padding-top:40px;
+
+  border-top:1px solid var(--line);
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  flex-wrap:wrap;
+
+  gap:20px;
+
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-muted);
+  font-size:14px;
+}
+
+.footer-links{
+  display:flex;
+  gap:24px;
+}
+
+.footer-links a{
+  text-decoration:none;
+  color:var(--text);
+  position:relative;
+}
+
+.footer-links a::after{
+  content:"";
+
+  position:absolute;
+  left:0;
+  bottom:-6px;
+
+  width:0%;
+  height:1px;
+
+  background:var(--gradient-main);
+
+  transition:width 0.3s ease;
+}
+
+.footer-links a:hover::after{
+  width:100%;
+}
+
+/* FOCUS STATES — accessibility */
+
+a:focus-visible, .zoomable:focus-visible{
+  outline:2px solid var(--violet);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+/* SCROLL REVEAL */
+
+.reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.in-view{
+  opacity:1;
+  transform:translateY(0);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .reveal{
+    opacity:1;
+    transform:none;
+    transition:none;
+  }
+}
+
+/* ============================= */
+/* RESPONSIVE                     */
+/* ============================= */
+
+@media(max-width:1000px){
+
+  h1{
+    font-size:60px;
+  }
+
+  .intro{
+    font-size:20px;
+  }
+
+  .hero-image img{
+    height:62vh;
+  }
+
+  .panel{
+    padding:36px;
+  }
+}
+
+@media(max-width:700px){
+
+  .container{
+    padding:110px 22px 100px 22px;
+  }
+
+  nav{
+    padding:20px 22px;
+  }
+
+  .nav-links{
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  h1{
+    font-size:42px;
+  }
+
+  h2{
+    font-size:28px;
+  }
+
+  .intro{
+    font-size:18px;
+  }
+
+  .section p{
+    font-size:16px;
+    max-width:100%;
+  }
+
+  .gallery{
+    grid-template-columns:1fr;
+  }
+
+  .video-row{
+    grid-template-columns:1fr;
+  }
+
+  .dev-grid{
+    grid-template-columns:1fr;
+  }
+
+  .final-text{
+    font-size:19px;
+    max-width:100%;
+  }
+
+  .panel{
+    padding:26px;
+  }
+
+  footer{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
 }
 
 </style>
+
 </head>
 
 <body>
 
-<h1>Realtime Participatory Interface — WebSocket Prototype</h1>
-<p class="subtitle">Realtime participatory interface & networked visual feedback</p>
+<!-- NAVIGATION -->
 
-<!-- INTRO -->
-<div class="section intro-text">
-<p>
-For this project, I collaborated with the queer music collective <b>Club Reverie</b> to develop an immersive projection environment for the clubbing space of La Communale, Saint-Ouen.
-Using MadMapper, Resolume and TouchDesigner, we designed a live visual system combining projection mapping and real-time audience interaction.
-One of the main challenges was balancing two parallel needs: creating a stable, responsive chat interface mapped directly into the performance space - with live reset capabilities - while simultaneously producing continuous generative visuals throughout the event.
-</p>
+<nav>
+
+<a href="index.html" class="logo">
+NINA BLAGOJEVIC
+</a>
+
+<div class="nav-links">
+
+    <div class="nav-item">
+
+        <a href="">
+        Interactive Works
+        </a>
+
+        <div class="dropdown">
+
+            <a href="chat.html">Participatory Chat</a>
+            <a href="postermusical.html">Poster Musical</a>
+            <a href="marbrerie.html">Marbrerie</a>
+            <a href="reminiscence.html">Reminiscence</a>
+            <a href="bpm_aura.html">BPM Aura</a>
+
+        </div>
+
+    </div>
+
+    <div class="nav-item">
+
+        <a href="">
+        Houdini / FX
+        </a>
+
+        <div class="dropdown">
+
+            <a href="">Particles</a>
+            <a href="">Fluid Experiments</a>
+            <a href="">Procedural Growth</a>
+
+        </div>
+
+    </div>
+
+    <div class="nav-item">
+
+        <a href="">
+        Personal Projects
+        </a>
+
+        <div class="dropdown">
+
+            <a href="animalmachine.html">Animal-Machine</a>
+            <a href="geekmachine.html">Geek-Machine</a>
+
+        </div>
+
+    </div>
+
+    <a href="#footer">Contact</a>
+
 </div>
+
+</nav>
+
+<!-- MAIN -->
+
+<div class="container">
 
 <!-- HERO -->
-<div class="section hero-images">
-  <img class="zoomable" src="assets/22_Club_Reverie.jpg">
-  <img class="zoomable" src="assets/23_Club_Reverie.jpg">
+
+<section class="hero">
+
+<div class="hero-tag">
+<span class="live-dot"></span>
+Realtime Participation / WebSocket / Projection Environment
 </div>
 
-<p class="italic-note">
-Immersive 360° projection environment developed for Club Reverie, a queer music collective.<br>
-La Communale, Saint-Ouen (FR) — September 2025.
+<h1>
+Club <span class="accent">Reverie</span>
+</h1>
+
+<p class="intro">
+For this project, I collaborated with the queer music collective Club Reverie to develop an immersive projection environment for the clubbing space of La Communale, Saint-Ouen. Using MadMapper, Resolume and TouchDesigner, we designed a live visual system combining projection mapping and realtime audience interaction.
 </p>
 
-<!-- TEXTE -->
-<div class="section">
+<div class="hero-image">
+<img src="assets/22_Club_Reverie.jpg" class="zoomable">
+</div>
+
+<div class="caption-center">
+Immersive 360° projection environment developed for Club Reverie — La Communale, Saint-Ouen (FR), September 2025
+</div>
+
+</section>
+
+<!-- LIVE INTERACTION -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-magenta">Interaction</div>
+<div class="section-mark"></div>
+
+<h2>
+Realtime Audience Interaction
+</h2>
+
 <p>
-This project explores lightweight real-time interaction between a mobile audience interface and a generative visual system.
-A custom web client connects directly to a public WebSocket chat server, enabling participants to send live inputs without relying on a dedicated backend infrastructure.
-Audience messages are transmitted as structured JSON data and parsed in TouchDesigner to drive visual behaviours during live performance.
+One of the main challenges was balancing two parallel needs: creating a stable and responsive public interaction system while simultaneously generating continuous visuals for the performance space.
 </p>
+
+<br>
+
+<p>
+Audience members connected through a lightweight mobile interface allowing them to send live text inputs directly into the projection environment. Messages became visual modulation parameters inside TouchDesigner, transforming public interaction into a performative layer integrated into the scenography itself.
+</p>
+
+<div class="video-row">
+<video src="assets/chat_demo_touch.mp4" controls></video>
+<video src="assets/chat_demo_tel.mp4" controls></video>
 </div>
 
-<!-- VIDEOS -->
-<div class="section video-row">
-  <video src="assets/chat_demo_touch.mp4" controls></video>
-  <video src="assets/chat_demo_tel.mp4" controls></video>
-</div>
+</section>
 
 <!-- SYSTEM -->
-<div class="section">
-<h2>System Architecture</h2>
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-cyan">Architecture</div>
+<div class="section-mark"></div>
+
+<h2>
+System Architecture
+</h2>
+
+<div class="system-flow">
+<span>Audience</span>
+<span>Mobile Interface</span>
+<span>WebSocket</span>
+<span>hack.chat</span>
+<span>TouchDesigner</span>
+<span>Projection Mapping</span>
+</div>
+
+<p>
+The system was designed as a lightweight realtime architecture enabling public participation without relying on a dedicated backend infrastructure.
+</p>
+
+<br>
+
+<p>
+A custom web client joins a shared WebSocket channel where audience messages are transmitted as structured JSON data. Inside TouchDesigner, incoming messages are parsed and mapped to visual parameters driving the projection environment during performance.
+</p>
+
+</div>
+
+</section>
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-violet">Pipeline</div>
+<div class="section-mark"></div>
+
+<h2>
+Realtime Message Pipeline
+</h2>
+
+<p>
+The interaction system was designed as a lightweight realtime communication pipeline allowing hundreds of participants to contribute without requiring dedicated application servers.
+</p>
+
 <div class="diagram">
-Audience → Web Interface → hack.chat → TouchDesigner → Projection
+<img src="assets/chat_workflow_diagram.png" class="zoomable">
+<div class="diagram-caption">
+Audience messages travel through a shared WebSocket channel before being interpreted inside TouchDesigner and projected into the physical space.
 </div>
 </div>
 
-<!-- TECH -->
-<div class="section">
-<h2>Technical Structure</h2>
-<p>
-The system was designed as a lightweight real-time architecture enabling audience participation without requiring a dedicated backend.
-A custom web interface acts as a WebSocket client, joining a shared chat channel where messages are transmitted as structured JSON data.
-Inside TouchDesigner, incoming data is parsed and mapped to visual parameters, allowing live modulation of the projection environment.
-Special attention was given to connection stability, nickname sanitization and UX simplicity to ensure reliable public interaction during performance conditions.
-</p>
 </div>
+
+</section>
 
 <!-- DEVELOPMENT -->
-<div class="section">
-<h2>Development Material</h2>
 
-<div class="dev-row">
+<section class="section reveal">
 
-  <div class="dev-item ui">
-    <img class="zoomable" src="assets/interface_ui.png">
-    <div class="caption">
-      Custom mobile interface adapted from hack.chat and redesigned in HTML for live audience interaction.
-    </div>
-  </div>
+<div class="eyebrow c-cyan">Workflow</div>
+<div class="section-mark"></div>
 
-  <div class="dev-item">
-    <img class="zoomable" src="assets/touchdesigner_setup.png">
-    <div class="caption">
-      Live chat stream received and parsed inside TouchDesigner to drive visual style and projection behaviour.
-    </div>
-  </div>
+<h2>
+Technical workflow
+</h2>
 
+<div class="dev-grid">
+
+<div class="dev-item">
+<img src="assets/interface_ui.png" class="zoomable interface-image">
+<div class="dev-caption">
+Custom mobile interface adapted from hack.chat and redesigned in HTML for live audience interaction.
 </div>
 </div>
 
-<!-- IMAGE FINALE -->
-<div class="section center-image">
-  <img class="zoomable" src="assets/26_Club_Reverie.jpg">
+<div class="dev-item">
+<img src="assets/touchdesigner_setup.png" class="zoomable">
+<div class="dev-caption">
+Realtime WebSocket messages parsed inside TouchDesigner to drive visual behaviours and projection logic.
+</div>
+</div>
+
+</div>
+
+</section>
+
+<!-- INSTALLATION -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-magenta">On Site</div>
+<div class="section-mark"></div>
+
+<h2>
+Installation Views
+</h2>
+
+<div class="gallery">
+<img src="assets/23_Club_Reverie.jpg" class="zoomable">
+<img src="assets/26_Club_Reverie.jpg" class="zoomable">
+</div>
+
+</section>
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-violet">Stack</div>
+<div class="section-mark"></div>
+
+<h2>
+Technical Stack
+</h2>
+
+<div class="system-flow">
+<span>TouchDesigner</span>
+<span>WebSocket</span>
+<span>hack.chat</span>
+<span>HTML Interface</span>
+<span>JavaScript</span>
+<span>Projection Mapping</span>
+<span>MadMapper</span>
+<span>Resolume</span>
+<span>Realtime Participation</span>
+</div>
+
+<p>
+The project combines lightweight web technologies and realtime media systems to transform audience input into scenographic behaviours. The architecture prioritises reliability, accessibility and immediate public engagement.
+</p>
+
+</div>
+
+</section>
+
+<!-- FINAL -->
+
+<div class="final-text reveal">
+This project explores temporary collective authorship through networked participation. Rather than positioning the audience as passive spectators, the system allows public interaction to directly influence the visual atmosphere of the space in realtime.
+<br><br>
+The installation transforms messaging into spatial presence: <strong>text becomes light</strong>, movement and environmental modulation, producing a constantly shifting projection environment shaped by collective behaviour.
+</div>
+
+<!-- PROJECT NAVIGATION -->
+
+<div class="project-navigation">
+
+    <a href="bpm_aura.html" class="project-arrow">
+        ← Previous Project
+    </a>
+
+    <a href="postermusical.html" class="project-arrow">
+        Next Project →
+    </a>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer id="footer">
+
+<div>
+ninablvc@gmail.com
+</div>
+
+<div class="footer-links">
+
+<a href="https://www.instagram.com/niinina_/" target="_blank">
+Instagram
+</a>
+
+<a href="https://github.com/ninablxgo" target="_blank">
+GitHub
+</a>
+
+<a href="https://www.linkedin.com/in/nina-blagojevic-9b9149105" target="_blank">
+LinkedIn
+</a>
+
+</div>
+
+</footer>
+
 </div>
 
 <!-- LIGHTBOX -->
+
 <div class="lightbox" id="lightbox">
-  <img id="lightbox-img">
+<img id="lightbox-img">
 </div>
 
 <script>
+
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
 
 document.querySelectorAll(".zoomable").forEach(img=>{
+
   img.addEventListener("click", ()=>{
+
     lightbox.classList.add("active");
     lightboxImg.src = img.src;
+
   });
+
 });
 
 lightbox.addEventListener("click", ()=>{
+
   lightbox.classList.remove("active");
+
 });
+
+// scroll reveal
+
+const revealEls = document.querySelectorAll(".reveal");
+
+const observer = new IntersectionObserver((entries)=>{
+
+  entries.forEach(entry=>{
+
+    if(entry.isIntersecting){
+      entry.target.classList.add("in-view");
+      observer.unobserve(entry.target);
+    }
+
+  });
+
+}, { threshold:0.15 });
+
+revealEls.forEach(el => observer.observe(el));
+
 </script>
 
 </body>
+
 </html>

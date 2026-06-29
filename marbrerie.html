@@ -1,103 +1,625 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Live Visual Processing — Nina Blagojevic</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
 
-@font-face {
-  font-family: 'Velvelyne';
-  src: url('assets/fonts/Velvelyne-Bold.woff2') format('woff2');
-  font-weight: bold;
+/* ============================= */
+/* RESET                          */
+/* ============================= */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
 
+html{
+  scroll-behavior:smooth;
+}
+
+::selection{
+  background:#d98aa3;
+  color:#f7f1ee;
+}
+
+/* ============================= */
+/* TOKENS                         */
+/* ============================= */
+
+:root{
+
+  --bg:#f7f1ee;
+  --bg-raised:#fbf6f4;
+  --bg-raised-2:#f1e6ea;
+
+  --text:#2f2530;
+  --text-muted:#6f6275;
+  --text-faint:#a39aa8;
+
+  --magenta:#d98aa3;
+  --violet:#9678c9;
+  --cyan:#4f9d86;
+
+  --line:rgba(40,20,30,0.09);
+  --line-soft:rgba(40,20,30,0.05);
+
+  --gradient-main:linear-gradient(115deg, var(--magenta) 0%, var(--violet) 55%, var(--cyan) 100%);
+  --gradient-soft:linear-gradient(115deg, rgba(217,138,163,0.18) 0%, rgba(150,120,201,0.18) 55%, rgba(79,157,134,0.18) 100%);
+
+  --radius-lg:20px;
+  --radius-md:12px;
+  --radius-sm:8px;
+}
+
+/* ============================= */
+/* BODY + GRAIN + GLOW            */
+/* ============================= */
+
 body{
-  background:#0e0e0e;
-  color:#eaeaea;
+  background:var(--bg);
+  color:var(--text);
   font-family:'Inter', sans-serif;
+  position:relative;
   line-height:1.7;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:-10%;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(217,138,163,0.22), transparent 42%),
+    radial-gradient(circle at 88% 20%, rgba(79,157,134,0.16), transparent 44%),
+    radial-gradient(circle at 55% 88%, rgba(150,120,201,0.18), transparent 46%);
+  filter:blur(70px);
+  z-index:0;
+  pointer-events:none;
+  animation:drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(-2%,2%) scale(1.06); }
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:180px 180px;
+  opacity:0.5;
+  mix-blend-mode:multiply;
+  z-index:0;
+  pointer-events:none;
+}
+
+@media(prefers-reduced-motion:reduce){
+  body::before{ animation:none; }
+}
+
+/* ============================= */
+/* LAYOUT                         */
+/* ============================= */
+
+.container{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:120px 60px 140px 60px;
+  position:relative;
+  z-index:1;
+}
+
+/* ============================= */
+/* NAVIGATION                     */
+/* ============================= */
+
+nav{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  padding:24px 60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(247,241,238,0.74);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+  z-index:999;
+}
+
+.logo{
+  font-family:'Unbounded', sans-serif;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:0.5px;
+  text-decoration:none;
+  color:var(--text);
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:34px;
+}
+
+.nav-links > a, .nav-item > a{
+  text-decoration:none;
+  color:var(--text-muted);
+  font-size:14px;
+  font-family:'Space Grotesk', sans-serif;
+  position:relative;
+  transition:color 0.3s ease;
+}
+
+.nav-links > a:hover, .nav-item > a:hover{
+  color:var(--text);
+}
+
+.nav-links > a::after, .nav-item > a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-6px;
+  width:0%;
+  height:1px;
+  background:var(--gradient-main);
+  transition:width 0.3s ease;
+}
+
+.nav-links > a:hover::after, .nav-item > a:hover::after{
+  width:100%;
+}
+
+.nav-item{
+  position:relative;
+}
+
+.nav-item::after{
+  content:"";
+  position:absolute;
+  left:0;
+  top:100%;
+  width:100%;
+  height:20px;
+}
+
+.dropdown{
+  position:absolute;
+  top:100%;
+  left:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:16px;
+  min-width:220px;
+  background:rgba(251,246,244,0.94);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(8px);
+  transition:all 0.25s ease;
+}
+
+.nav-item:hover .dropdown{
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0px);
+}
+
+.dropdown a{
+  font-size:13px;
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-faint);
+  padding:4px 6px;
+  border-radius:4px;
+  text-decoration:none;
+  transition:color 0.2s;
+}
+
+.dropdown a:hover{
+  color:var(--text);
+  background:var(--gradient-soft);
+}
+
+/* ============================= */
+/* HERO                           */
+/* ============================= */
+
+.hero{
+  margin-bottom:160px;
+}
+
+.hero-tag{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--cyan);
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  margin-bottom:28px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--magenta);
+  box-shadow:0 0 0 0 rgba(217,138,163,0.6);
+  animation:pulse 2.2s infinite;
+}
+
+@keyframes pulse{
+  0%{ box-shadow:0 0 0 0 rgba(217,138,163,0.55); }
+  70%{ box-shadow:0 0 0 8px rgba(217,138,163,0); }
+  100%{ box-shadow:0 0 0 0 rgba(217,138,163,0); }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .live-dot{ animation:none; }
 }
 
 h1{
-  font-family:'Velvelyne', serif;
-  font-size:34px;
-  margin-bottom:5px;
+  font-family:'Unbounded', sans-serif;
+  font-weight:800;
+  font-size:88px;
+  line-height:0.96;
+  letter-spacing:-1px;
+  margin-bottom:44px;
+  max-width:1100px;
 }
 
-h2{
-  margin-top:60px;
-  font-weight:500;
+h1 .accent{
+  background:var(--gradient-main);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
 }
 
-.section{
-  margin-top:60px;
+.intro{
+  font-family:'Inter', sans-serif;
+  font-size:22px;
+  font-weight:400;
+  line-height:1.65;
+  width:100%;
+  color:var(--text-muted);
+  margin-bottom:90px;
 }
 
-/* HERO IMAGE */
-.hero img{
-  width:75%;
+.hero-image{
+  position:relative;
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+
+.hero-image img{
+  width:100%;
+  height:80vh;
+  object-fit:cover;
   display:block;
-  margin:0 auto;
-  border-radius:8px;
 }
 
-/* PATCH IMAGES */
-.patch img{
-  width:100%;
-  border-radius:8px;
-  margin-top:20px;
-}
+/* ============================= */
+/* CAPTIONS                       */
+/* ============================= */
 
-/* STAGE GALLERY */
-.stage-gallery{
-  display:flex;
-  gap:20px;
-  flex-wrap:wrap;
-  margin-top:20px;
-}
-
-.stage-gallery img{
-  width:calc(50% - 10px);
-  border-radius:8px;
-}
-
-/* VIDEO */
-.video-block video{
-  width:100%;
-  border-radius:8px;
-  margin-top:20px;
-}
-
-/* CAPTION */
 .caption{
-  font-size:0.9rem;
-  opacity:0.6;
-  margin-top:12px;
-  text-align:left;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:15px;
+  color:var(--text-faint);
+  margin-top:18px;
+  width:100%;
 }
 
 .caption-center{
-  font-size:0.9rem;
-  opacity:0.6;
-  margin-top:12px;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:15px;
+  color:var(--text-faint);
+  margin-top:18px;
   text-align:center;
 }
 
-/* LIGHTBOX */
+/* ============================= */
+/* SECTIONS                       */
+/* ============================= */
+
+.section{
+  margin-top:170px;
+  position:relative;
+}
+
+.section-mark{
+  width:46px;
+  height:3px;
+  border-radius:2px;
+  background:var(--gradient-main);
+  margin-bottom:28px;
+}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+
+.eyebrow.c-cyan{ color:var(--cyan); }
+.eyebrow.c-magenta{ color:var(--magenta); }
+.eyebrow.c-violet{ color:var(--violet); }
+
+h2{
+  font-family:'Unbounded', sans-serif;
+  font-size:36px;
+  font-weight:600;
+  letter-spacing:-0.5px;
+  margin-bottom:26px;
+}
+
+.section p{
+  width:100%;
+  color:var(--text-muted);
+  font-family:'Inter', sans-serif;
+  font-size:17px;
+  line-height:1.85;
+}
+
+/* PANELS */
+
+.panel{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:56px;
+  position:relative;
+  overflow:hidden;
+}
+
+.panel::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:var(--gradient-main);
+}
+
+/* PATCH IMAGE */
+
+.patch-image{
+  width:100%;
+  margin-top:40px;
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+  display:block;
+}
+
+/* TEMPORAL GRID — three-layer time displacement cards */
+
+.temporal-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:16px;
+  margin-top:36px;
+  margin-bottom:36px;
+}
+
+.time-card{
+  background:var(--bg-raised-2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:24px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  position:relative;
+  overflow:hidden;
+}
+
+.time-card::after{
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:2px;
+}
+
+.time-card:nth-child(1)::after{ background:var(--magenta); }
+.time-card:nth-child(2)::after{ background:var(--violet); }
+.time-card:nth-child(3)::after{ background:var(--cyan); }
+
+.time-card-label{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.time-card:nth-child(1) .time-card-label{ color:var(--magenta); }
+.time-card:nth-child(2) .time-card-label{ color:var(--violet); }
+.time-card:nth-child(3) .time-card-label{ color:var(--cyan); }
+
+.time-card-title{
+  font-family:'Unbounded', sans-serif;
+  font-size:15px;
+  font-weight:600;
+  color:var(--text);
+}
+
+.time-card-desc{
+  font-family:'Inter', sans-serif;
+  font-size:14px;
+  color:var(--text-muted);
+  line-height:1.6;
+}
+
+/* TECHNIQUE TAGS */
+
+.system-flow{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:36px;
+  margin-bottom:8px;
+}
+
+.system-flow span{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 18px 11px 14px;
+  border:1px solid var(--line);
+  border-radius:16px 16px 16px 4px;
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13.5px;
+  color:var(--text);
+  background:var(--bg-raised-2);
+  transition:border-color 0.3s ease, transform 0.3s ease;
+}
+
+.system-flow span::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.system-flow span:nth-of-type(3n+1)::before{ background:var(--magenta); }
+.system-flow span:nth-of-type(3n+2)::before{ background:var(--cyan); }
+.system-flow span:nth-of-type(3n)::before{ background:var(--violet); }
+
+.system-flow span:hover{
+  border-color:rgba(40,20,30,0.18);
+  transform:translateY(-2px);
+}
+
+/* STAGE GALLERY */
+
+.stage-gallery{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  margin-top:50px;
+}
+
+.stage-gallery img{
+  width:100%;
+  display:block;
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+  transition:transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.stage-gallery img:hover{
+  transform:translateY(-4px);
+  box-shadow:0 24px 60px -20px rgba(150,120,201,0.35);
+}
+
+/* VIDEO */
+
+.video-wrapper{
+  position:relative;
+  padding-bottom:56.25%;
+  height:0;
+  overflow:hidden;
+  margin-top:40px;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--line);
+}
+
+.video-wrapper iframe{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+/* FINAL TEXT */
+
+.final-text{
+  margin-top:190px;
+  width:100%;
+  font-family:'Inter', sans-serif;
+  font-size:21px;
+  font-weight:400;
+  line-height:1.75;
+  color:var(--text-muted);
+}
+
+.final-text strong{
+  color:var(--text);
+  font-weight:500;
+}
+
+/* PROJECT NAVIGATION */
+
+.project-navigation{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:170px;
+  padding-top:36px;
+  border-top:1px solid var(--line);
+}
+
+.project-arrow{
+  text-decoration:none;
+  color:var(--text-muted);
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  letter-spacing:0.5px;
+  transition:all 0.3s ease;
+}
+
+.project-arrow:hover{
+  color:var(--text);
+}
+
+/* ============================= */
+/* LIGHTBOX                       */
+/* ============================= */
+
 .lightbox{
   position:fixed;
   inset:0;
-  background:rgba(0,0,0,0.85);
+  background:rgba(20,12,16,0.92);
   display:flex;
   align-items:center;
   justify-content:center;
   opacity:0;
   pointer-events:none;
   transition:opacity 0.35s ease;
-  z-index:999;
+  z-index:9999;
 }
 
 .lightbox.active{
@@ -106,140 +628,463 @@ h2{
 }
 
 .lightbox img{
-  max-width:90vw;
-  max-height:90vh;
+  max-width:92vw;
+  max-height:92vh;
   object-fit:contain;
+  border-radius:4px;
 }
 
 .zoomable{
   cursor:pointer;
+  transition:opacity 0.3s ease;
 }
 
-.video-wrapper {
-  position: relative;
-  padding-bottom: 56.25%;
-  height: 0;
-  overflow: hidden;
-  border-radius:12px;
+.zoomable:hover{
+  opacity:0.9;
 }
 
-.video-wrapper iframe {
-  position: absolute;
-  top:0;
+/* ============================= */
+/* FOOTER                         */
+/* ============================= */
+
+footer{
+  margin-top:150px;
+  padding-top:40px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+  font-family:'Space Grotesk', sans-serif;
+  color:var(--text-muted);
+  font-size:14px;
+}
+
+.footer-links{
+  display:flex;
+  gap:24px;
+}
+
+.footer-links a{
+  text-decoration:none;
+  color:var(--text);
+  position:relative;
+}
+
+.footer-links a::after{
+  content:"";
+  position:absolute;
   left:0;
+  bottom:-6px;
+  width:0%;
+  height:1px;
+  background:var(--gradient-main);
+  transition:width 0.3s ease;
+}
+
+.footer-links a:hover::after{
   width:100%;
-  height:100%;
+}
+
+/* FOCUS */
+
+a:focus-visible, .zoomable:focus-visible{
+  outline:2px solid var(--violet);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+/* SCROLL REVEAL */
+
+.reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.in-view{
+  opacity:1;
+  transform:translateY(0);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .reveal{
+    opacity:1;
+    transform:none;
+    transition:none;
+  }
+}
+
+/* ============================= */
+/* RESPONSIVE                     */
+/* ============================= */
+
+@media(max-width:1000px){
+
+  h1{
+    font-size:60px;
+  }
+
+  .intro{
+    font-size:20px;
+  }
+
+  .hero-image img{
+    height:62vh;
+  }
+
+  .panel{
+    padding:36px;
+  }
+
+  .temporal-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:700px){
+
+  .container{
+    padding:110px 22px 100px 22px;
+  }
+
+  nav{
+    padding:20px 22px;
+  }
+
+  .nav-links{
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  h1{
+    font-size:40px;
+  }
+
+  h2{
+    font-size:26px;
+  }
+
+  .intro{
+    font-size:18px;
+  }
+
+  .section p{
+    font-size:16px;
+  }
+
+  .stage-gallery{
+    grid-template-columns:1fr;
+  }
+
+  .temporal-grid{
+    grid-template-columns:1fr;
+  }
+
+  .final-text{
+    font-size:19px;
+  }
+
+  .panel{
+    padding:26px;
+  }
+
+  footer{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
 }
 
 </style>
+
 </head>
 
 <body>
 
-<h1>Live Visual Processing — La Marbrerie</h1>
-<p style="color:#bc69ff;">Real-time camera transformation & performative scenography</p>
+<!-- NAVIGATION -->
 
-<p>
-VJing became for me a space to experiment with scenographic potential in real time.
-Rather than projecting pre-rendered visuals, I work with the live presence of performers - capturing, fragmenting and re-structuring their image as they move.
-The stage turns into a responsive architecture where light, delay and symmetry amplify the performers’ energy instead of covering it.
-</p>
+<nav>
+
+<a href="index.html" class="logo">
+NINA BLAGOJEVIC
+</a>
+
+<div class="nav-links">
+
+    <div class="nav-item">
+        <a href="">Interactive Works</a>
+        <div class="dropdown">
+            <a href="chat.html">Participatory Chat</a>
+            <a href="postermusical.html">Poster Musical</a>
+            <a href="marbrerie.html">Marbrerie</a>
+            <a href="reminiscence.html">Reminiscence</a>
+            <a href="bpm_aura.html">BPM Aura</a>
+        </div>
+    </div>
+
+    <div class="nav-item">
+        <a href="">Houdini / FX</a>
+        <div class="dropdown">
+            <a href="">Particles</a>
+            <a href="">Fluid Experiments</a>
+            <a href="">Procedural Growth</a>
+        </div>
+    </div>
+
+    <div class="nav-item">
+        <a href="">Personal Projects</a>
+        <div class="dropdown">
+            <a href="animalmachine.html">Animal-Machine</a>
+            <a href="geekmachine.html">Geek-Machine</a>
+        </div>
+    </div>
+
+    <a href="#footer">Contact</a>
+
+</div>
+
+</nav>
+
+<!-- MAIN -->
+
+<div class="container">
 
 <!-- HERO -->
-<div class="section hero">
-  <img src="assets/scene.jpg" class="zoomable">
+
+<section class="hero">
+
+<div class="hero-tag">
+<span class="live-dot"></span>
+Realtime Scenography / TouchDesigner / Live Processing
+</div>
+
+<h1>
+Live Visual<br>
+<span class="accent">Processing</span>
+</h1>
+
+<p class="intro">
+VJing became for me a space to experiment with scenographic potential in real time. Rather than projecting pre-rendered visuals, I work with the live presence of performers — capturing, fragmenting and restructuring their image as they move. The stage turns into a responsive architecture where light, delay and symmetry amplify the performers' energy instead of covering it.
+</p>
+
+<div class="hero-image">
+<img src="assets/scene.jpg" class="zoomable">
 </div>
 
 <div class="caption-center">
-VJing / Live performance at La Marbrerie, Montreuil (FR) — Montvenus 2nd Birthday, February 2026
+Live performance at La Marbrerie, Montreuil (FR) — Montvenus 2nd Birthday, February 2026
 </div>
 
+</section>
 
+<!-- FACE TRACKING -->
 
-<!-- KALEIDOSCOPE -->
-<div class="section patch">
+<section class="section reveal">
 
-<h2>Face-Tracked Symmetry System</h2>
+<div class="panel">
+
+<div class="eyebrow c-magenta">Technique 01</div>
+<div class="section-mark"></div>
+
+<h2>
+Face-Tracked Symmetry System
+</h2>
 
 <p>
-A real-time face tracking system dynamically repositioned the centre of a kaleidoscopic transformation.
-The performer’s movement continuously redefined the symmetry axis, turning the body into a generative spatial structure.
+A real-time face tracking system dynamically repositioned the centre of a kaleidoscopic transformation. The performer's movement continuously redefined the symmetry axis, turning the body into a generative spatial structure — the image not following the performer, but being <em>reorganised around them</em>.
 </p>
 
-<img src="assets/kaleidoscope_patch.png" class="zoomable">
+<img src="assets/kaleidoscope_patch.png" class="zoomable patch-image">
 
 <div class="caption">
-Face-tracked kaleidoscopic transformation following performer movement in real time. 
+TouchDesigner patch — face-tracked kaleidoscopic transformation following performer movement in real time.
 </div>
 
 </div>
 
-<!-- GRID -->
-<div class="section patch">
+</section>
 
-<h2>Temporal Fragmentation Grid</h2>
+<!-- TEMPORAL FRAGMENTATION -->
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-violet">Technique 02</div>
+<div class="section-mark"></div>
+
+<h2>
+Temporal Fragmentation Grid
+</h2>
 
 <p>
-The live camera feed was segmented into a grid structure combining multiple temporal layers.
-Three streams were composited:
+The live camera feed was segmented into a grid structure combining multiple temporal layers simultaneously. Rather than a single unified image, each cell of the grid holds a different moment in time — collapsing past and present into one frame.
 </p>
 
-<ul>
-<li>Live feed (present time)</li>
-<li>Cache A (-300 frames)</li>
-<li>Cache B (-600 frames)</li>
-</ul>
+<div class="temporal-grid">
+
+  <div class="time-card">
+    <div class="time-card-label">Layer A</div>
+    <div class="time-card-title">Present</div>
+    <div class="time-card-desc">Live camera feed — the performer as they exist right now, unmediated.</div>
+  </div>
+
+  <div class="time-card">
+    <div class="time-card-label">Layer B</div>
+    <div class="time-card-title">−300 frames</div>
+    <div class="time-card-desc">Cache A operator — roughly 10 seconds delayed, a ghost of a recent gesture.</div>
+  </div>
+
+  <div class="time-card">
+    <div class="time-card-label">Layer C</div>
+    <div class="time-card-title">−600 frames</div>
+    <div class="time-card-desc">Cache B operator — ~20 seconds back, a residual trace of earlier movement.</div>
+  </div>
+
+</div>
 
 <p>
-This produced spatialised time displacement, where different sections of the performer existed in distinct temporal states simultaneously.
+This produced spatialised time displacement where different sections of the performer existed in distinct temporal states simultaneously — a body multiplied across its own timeline.
 </p>
 
-<img src="assets/grid_patch.png" class="zoomable">
+<img src="assets/grid_patch.png" class="zoomable patch-image">
 
 <div class="caption">
-Multi-layer grid combining live feed and delayed cache operators to create temporal displacement.
+TouchDesigner patch — multi-layer grid combining live feed and delayed cache operators to create temporal displacement.
 </div>
 
 </div>
 
-<!-- STAGE RESULT -->
-<div class="section">
+</section>
 
-<h2>Stage Implementation</h2>
+<!-- STAGE IMPLEMENTATION -->
+
+<section class="section reveal">
+
+<div class="eyebrow c-cyan">On Stage</div>
+<div class="section-mark"></div>
+
+<h2>
+Stage Implementation
+</h2>
+
+<p>
+Both systems operated in parallel during the live set, switchable and blendable in real time. The projection surface covered the full back wall of the stage, embedding the performers inside their own transformed image.
+</p>
 
 <div class="stage-gallery">
-  <img src="assets/scene_2.png" class="zoomable">
-  <img src="assets/scene_3.png" class="zoomable">
+<img src="assets/scene_2.png" class="zoomable">
+<img src="assets/scene_3.png" class="zoomable">
 </div>
 
 <div class="caption">
-Real-time projection integrated into live DJ performance environment. DJ : ELOI
+Realtime projection integrated into live DJ performance — La Marbrerie, Montreuil.
 </div>
 
-</div>
+</section>
 
 <!-- VIDEO -->
-<div class="section video-block">
 
-<h2>Performance Highlights</h2>
+<section class="section reveal">
+
+<div class="eyebrow c-magenta">Documentation</div>
+<div class="section-mark"></div>
+
+<h2>
+Performance Highlights
+</h2>
+
+<p>
+Full-length documentation of the set at Montvenus 2nd Birthday. Both the face-tracking kaleidoscope and the temporal grid system are visible across the performance.
+</p>
 
 <div class="video-wrapper">
-  <iframe 
-    src="https://player.vimeo.com/video/1168713276"
-    frameborder="0"
-    allow="autoplay; fullscreen; picture-in-picture"
-    allowfullscreen>
-  </iframe>
+<iframe 
+  src="https://player.vimeo.com/video/1168713276"
+  frameborder="0"
+  allow="autoplay; fullscreen; picture-in-picture"
+  allowfullscreen>
+</iframe>
 </div>
+
+</section>
+
+<!-- STACK -->
+
+<section class="section reveal">
+
+<div class="panel">
+
+<div class="eyebrow c-violet">Stack</div>
+<div class="section-mark"></div>
+
+<h2>
+Technical Stack
+</h2>
+
+<div class="system-flow">
+  <span>TouchDesigner</span>
+  <span>Face Tracking</span>
+  <span>CHOP / TOP</span>
+  <span>Cache TOP</span>
+  <span>Kaleidoscope</span>
+  <span>Live Camera</span>
+  <span>Projection Mapping</span>
+  <span>Realtime Processing</span>
+</div>
+
+<p style="margin-top:36px;">
+All processing runs in a single TouchDesigner network with no pre-rendered content — every frame generated live from camera input.
+</p>
+
+</div>
+
+</section>
+
+<!-- FINAL TEXT -->
+
+<div class="final-text reveal">
+This work sits at the edge between VJing and choreography. The tools don't produce spectacle layered on top of a performance — they make the performer's body itself the raw material of the image, processed and displaced across time and symmetry in real time.
+
+<br><br>
+
+<!-- <strong>The performer is not in front of the projection. They are the projection.</strong> -->
+</div>
+
+<!-- PROJECT NAVIGATION -->
+
+<div class="project-navigation">
+    <a href="postermusical.html" class="project-arrow">← Previous Project</a>
+    <a href="reminiscence.html" class="project-arrow">Next Project →</a>
+</div>
+
+<!-- FOOTER -->
+
+<footer id="footer">
+
+<div>ninablvc@gmail.com</div>
+
+<div class="footer-links">
+  <a href="https://www.instagram.com/niinina_/" target="_blank">Instagram</a>
+  <a href="https://github.com/ninablxgo" target="_blank">GitHub</a>
+  <a href="https://www.linkedin.com/in/nina-blagojevic-9b9149105" target="_blank">LinkedIn</a>
+</div>
+
+</footer>
 
 </div>
 
 <!-- LIGHTBOX -->
+
 <div class="lightbox" id="lightbox">
-  <img id="lightbox-img">
+<img id="lightbox-img">
 </div>
 
 <script>
+
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
 
@@ -253,7 +1098,24 @@ document.querySelectorAll(".zoomable").forEach(img=>{
 lightbox.addEventListener("click", ()=>{
   lightbox.classList.remove("active");
 });
+
+// Scroll reveal
+
+const revealEls = document.querySelectorAll(".reveal");
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("in-view");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold:0.12 });
+
+revealEls.forEach(el => observer.observe(el));
+
 </script>
 
 </body>
+
 </html>
